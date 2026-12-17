@@ -29,26 +29,8 @@ public sealed class CadDocument
             IsCamExportable = true,
             IsPrintable = true
         };
-        var dimensionsLayer = new Layer
-        {
-            Name = "Dimensions",
-            ColorHex = "#60A5FA",
-            LineWidthMm = 0.18,
-            IsCamExportable = false,
-            IsPrintable = true
-        };
-        var constructionLayer = new Layer
-        {
-            Name = "Construction",
-            ColorHex = "#F59E0B",
-            LineWidthMm = 0.18,
-            IsCamExportable = false,
-            IsPrintable = false
-        };
 
         doc.Layers.Add(geometryLayer);
-        doc.Layers.Add(dimensionsLayer);
-        doc.Layers.Add(constructionLayer);
 
         doc.Entities.Add(new PointEntity
         {

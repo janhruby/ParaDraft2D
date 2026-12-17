@@ -77,7 +77,9 @@ public class AnnotationsAndSheetsTests
         var doc = CadDocument.CreateDefault();
         var session = new DocumentSession(doc);
         Guid geomLayer = doc.Layers[0].Id;
-        Guid dimLayer = doc.Layers[1].Id;
+        var dimensionsLayer = new Layer { Name = "Dimensions", ColorHex = "#60A5FA", LineWidthMm = 0.18, IsCamExportable = false, IsPrintable = true };
+        doc.Layers.Add(dimensionsLayer);
+        Guid dimLayer = dimensionsLayer.Id;
         PointEntity origin = doc.Entities.OfType<PointEntity>().Single(p => p.IsOrigin);
 
         var pW = new ParameterDefinition { Name = "plate_w", Expression = "40 mm" };

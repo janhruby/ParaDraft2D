@@ -65,7 +65,9 @@ public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
     {
         var doc = CadDocument.CreateDefault();
         Guid geomLayer = doc.Layers[0].Id;
-        Guid constrLayer = doc.Layers[2].Id;
+        var constructionLayer = new Layer { Name = "Construction", ColorHex = "#F59E0B", LineWidthMm = 0.18, IsCamExportable = false, IsPrintable = false };
+        doc.Layers.Add(constructionLayer);
+        Guid constrLayer = constructionLayer.Id;
 
         var a = new PointEntity { LayerId = geomLayer, X = -20, Y = 10 };
         var b = new PointEntity { LayerId = geomLayer, X = 20, Y = 10 };
@@ -135,7 +137,9 @@ public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
     {
         var doc = CadDocument.CreateDefault();
         Guid geomLayer = doc.Layers[0].Id;
-        Guid dimLayer = doc.Layers[1].Id;
+        var dimensionsLayer = new Layer { Name = "Dimensions", ColorHex = "#60A5FA", LineWidthMm = 0.18, IsCamExportable = false, IsPrintable = true };
+        doc.Layers.Add(dimensionsLayer);
+        Guid dimLayer = dimensionsLayer.Id;
 
         var p0 = new PointEntity { LayerId = geomLayer, X = 0, Y = 0 };
         var p1 = new PointEntity { LayerId = geomLayer, X = 40, Y = 0 };

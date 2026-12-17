@@ -21,8 +21,12 @@ public class FabricationIoAndCliTests
     {
         var doc = CadDoc.CreateDefault("TestBracket");
         Guid geomLayer = doc.Layers[0].Id;
-        Guid dimLayer = doc.Layers[1].Id;
-        Guid constrLayer = doc.Layers[2].Id;
+        var dimensionsLayer = new Layer { Name = "Dimensions", ColorHex = "#60A5FA", LineWidthMm = 0.18, IsCamExportable = false, IsPrintable = true };
+        var constructionLayer = new Layer { Name = "Construction", ColorHex = "#F59E0B", LineWidthMm = 0.18, IsCamExportable = false, IsPrintable = false };
+        doc.Layers.Add(dimensionsLayer);
+        doc.Layers.Add(constructionLayer);
+        Guid dimLayer = dimensionsLayer.Id;
+        Guid constrLayer = constructionLayer.Id;
         PointEntity origin = doc.Entities.OfType<PointEntity>().Single(p => p.IsOrigin);
 
         doc.Parameters.Add(new ParameterDefinition { Name = "plate_w", Expression = "60 mm" });

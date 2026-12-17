@@ -40,7 +40,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         AnnotationsInspector = new AnnotationsInspectorViewModel(this);
         CommandPalette = new CommandPaletteViewModel();
 
-        CadDocument initialDoc = CreateSampleStarterDocument();
+        CadDocument initialDoc = CadDocument.CreateDefault("Drawing 1");
         initialDoc.DefaultUnit = _settings.DefaultUnit;
         initialDoc.Grid.MajorStepMm = _settings.GridMajorStepMm;
         initialDoc.Grid.Subdivisions = _settings.GridSubdivisions;
@@ -672,40 +672,5 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
             new("Select All", "Edit", "Ctrl+A", SelectAll),
             new("Delete Selection", "Edit", "Del", SelectionInspector.DeleteSelection)
         ]);
-    }
-
-    private static CadDocument CreateSampleStarterDocument()
-    {
-        var doc = CadDocument.CreateDefault("Bracket.p2d");
-        Guid geomLayer = doc.Layers[0].Id;
-        PointEntity origin = doc.Entities.OfType<PointEntity>().Single(p => p.IsOrigin);
-
-        doc.Parameters.Add(new ParameterDefinition { Name = "plate_w", Expression = "80 mm", Comment = "Overall width" });
-        doc.Parameters.Add(new ParameterDefinition { Name = "hole_d", Expression = "plate_w / 8", Comment = "Center bore" });
-
-        var p1 = new PointEntity { LayerId = geomLayer, X = 80, Y = 0 };
-        var p2 = new PointEntity { LayerId = geomLayer, X = 80, Y = 40 };
-        var p3 = new PointEntity { LayerId = geomLayer, X = 0, Y = 40 };
-        var pHole = new PointEntity { LayerId = geomLayer, X = 40, Y = 20 };
-
-        var l0 = new LineEntity { LayerId = geomLayer, StartPointId = origin.Id, EndPointId = p1.Id };
-        var l1 = new LineEntity { LayerId = geomLayer, StartPointId = p1.Id, EndPointId = p2.Id };
-        var l2 = new LineEntity { LayerId = geomLayer, StartPointId = p2.Id, EndPointId = p3.Id };
-        var l3 = new LineEntity { LayerId = geomLayer, StartPointId = p3.Id, EndPointId = origin.Id };
-        var cHole = new CircleEntity { LayerId = geomLayer, CenterPointId = pHole.Id, Radius = 5.0 };
-
-        doc.Entities.AddRange([p1, p2, p3, pHole, l0, l1, l2, l3, cHole]);
-        doc.Constraints.AddRange([
-            new ConstraintDefinition { Kind = ConstraintKind.Horizontal, EntityIds = { l0.Id } },
-            new ConstraintDefinition { Kind = ConstraintKind.Vertical, EntityIds = { l1.Id } },
-            new ConstraintDefinition { Kind = ConstraintKind.Horizontal, EntityIds = { l2.Id } },
-            new ConstraintDefinition { Kind = ConstraintKind.Vertical, EntityIds = { l3.Id } },
-            new ConstraintDefinition { Kind = ConstraintKind.Distance, EntityIds = { origin.Id, p1.Id }, Expression = "plate_w", IsDriving = true },
-            new ConstraintDefinition { Kind = ConstraintKind.Distance, EntityIds = { p1.Id, p2.Id }, Expression = "plate_w / 2", IsDriving = true },
-            new ConstraintDefinition { Kind = ConstraintKind.HorizontalDistance, EntityIds = { origin.Id, pHole.Id }, Expression = "plate_w / 2", IsDriving = true },
-            new ConstraintDefinition { Kind = ConstraintKind.VerticalDistance, EntityIds = { origin.Id, pHole.Id }, Expression = "plate_w / 4", IsDriving = true },
-            new ConstraintDefinition { Kind = ConstraintKind.Diameter, EntityIds = { cHole.Id }, Expression = "hole_d", IsDriving = true }
-        ]);
-        return doc;
     }
 }

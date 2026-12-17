@@ -57,9 +57,10 @@ public class MainWindowViewModelTests
 
         vm.ActiveTab.ShouldNotBeNull();
         vm.Tabs.Count.ShouldBe(1);
-        vm.ParametersPanel.Parameters.ShouldNotBeEmpty();
-        vm.LayersPanel.Layers.ShouldNotBeEmpty();
-        vm.ConstraintsInspector.ActiveConstraints.ShouldNotBeEmpty();
+        vm.LayersPanel.Layers.Count.ShouldBe(1);
+        vm.ParametersPanel.Parameters.ShouldBeEmpty();
+        vm.ConstraintsInspector.ActiveConstraints.ShouldBeEmpty();
+        vm.CurrentDocument.Entities.Count.ShouldBe(1);
         vm.CommandPalette.FilteredEntries.ShouldNotBeEmpty();
 
         DocumentTabViewModel starter = vm.ActiveTab;
@@ -158,6 +159,10 @@ public class MainWindowViewModelTests
             string p2dPath = Path.Combine(tempDir, "sample.p2d");
             string svgPath = Path.Combine(tempDir, "cam.svg");
 
+            vm.ParametersPanel.NewParamName = "plate_w";
+            vm.ParametersPanel.NewParamExpression = "80 mm";
+            vm.ParametersPanel.AddParameterCommand.Execute(null);
+
             vm.AttachServices(new StubFileDialogService(p2dPath, p2dPath), AvaloniaThemeService.Instance, null);
             await vm.SaveAsCommand.ExecuteAsync(null);
             File.Exists(p2dPath).ShouldBeTrue();
@@ -165,7 +170,7 @@ public class MainWindowViewModelTests
 
             await vm.OpenCommand.ExecuteAsync(null);
             vm.Tabs.Count.ShouldBe(2);
-            vm.CurrentDocument.Parameters.Count.ShouldBe(2);
+            vm.CurrentDocument.Parameters.Count.ShouldBe(1);
 
             vm.AttachServices(new StubFileDialogService(svgPath, svgPath), AvaloniaThemeService.Instance, null);
             await vm.ExportCommand.ExecuteAsync("svg|cam");
