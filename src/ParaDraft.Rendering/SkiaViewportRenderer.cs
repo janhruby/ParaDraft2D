@@ -192,9 +192,9 @@ public static class SkiaViewportRenderer
     {
         foreach (PaperSheet sheet in doc.Sheets)
         {
-            double scale = sheet.ScaleDenominator / (double)Math.Max(1, sheet.ScaleNumerator);
-            double wWorld = sheet.WidthMm * scale;
-            double hWorld = sheet.HeightMm * scale;
+            double paperToWorld = 1.0 / PaperSheetService.GetWorldToPaperScale(sheet);
+            double wWorld = sheet.WidthMm * paperToWorld;
+            double hWorld = sheet.HeightMm * paperToWorld;
 
             Vec2 p0 = camera.WorldToScreen(new Vec2(sheet.OriginX, sheet.OriginY + hWorld), width, height);
             Vec2 p1 = camera.WorldToScreen(new Vec2(sheet.OriginX + wWorld, sheet.OriginY), width, height);
@@ -212,7 +212,7 @@ public static class SkiaViewportRenderer
             canvas.DrawRect(rect, borderPaint);
 
             // Inner margin box
-            double mWorld = sheet.MarginMm * scale;
+            double mWorld = sheet.MarginMm * paperToWorld;
             Vec2 m0 = camera.WorldToScreen(new Vec2(sheet.OriginX + mWorld, sheet.OriginY + hWorld - mWorld), width, height);
             Vec2 m1 = camera.WorldToScreen(new Vec2(sheet.OriginX + wWorld - mWorld, sheet.OriginY + mWorld), width, height);
             var marginRect = new SKRect((float)m0.X, (float)m0.Y, (float)m1.X, (float)m1.Y);
@@ -226,18 +226,28 @@ public static class SkiaViewportRenderer
                 };
                 canvas.DrawRect(marginRect, marginPaint);
 
-                // Compact TitleBlock bottom-right
-                float tbW = Math.Min(marginRect.Width * 0.45f, (float)(90.0 * scale * camera.ZoomPxPerMm));
-                float tbH = Math.Min(marginRect.Height * 0.25f, (float)(30.0 * scale * camera.ZoomPxPerMm));
-                if (tbW > 30f && tbH > 14f)
+                // TitleBlock bottom-right with all engineering fields
+                float tbW = Math.Min(marginRect.Width * 0.48f, (float)(110.0 * paperToWorld * camera.ZoomPxPerMm));
+                float tbH = Math.Min(marginRect.Height * 0.28f, (float)(38.0 * paperToWorld * camera.ZoomPxPerMm));
+                if (tbW > 30f && tbH > 16f)
                 {
                     var tbRect = new SKRect(marginRect.Right - tbW, marginRect.Bottom - tbH, marginRect.Right, marginRect.Bottom);
                     canvas.DrawRect(tbRect, marginPaint);
+                    canvas.DrawLine(tbRect.Left, tbRect.Top + tbH * 0.45f, tbRect.Right, tbRect.Top + tbH * 0.45f, marginPaint);
+                    canvas.DrawLine(tbRect.Left + tbW * 0.55f, tbRect.Top + tbH * 0.45f, tbRect.Left + tbW * 0.55f, tbRect.Bottom, marginPaint);
 
-                    using var font = new SKFont { Size = Math.Clamp(tbH * 0.28f, 8f, 13f) };
+                    float fontSize = Math.Clamp(tbH * 0.22f, 7.5f, 12f);
+                    using var font = new SKFont { Size = fontSize };
                     using var textPaint = new SKPaint { Color = theme.TextColor, IsAntialias = true };
-                    string title = $"{sheet.TitleBlock.Title}  [{sheet.ScaleNumerator}:{sheet.ScaleDenominator}]";
-                    canvas.DrawText(title, tbRect.Left + 6f, tbRect.Top + font.Size + 4f, SKTextAlign.Left, font, textPaint);
+
+                    string scaleText = PaperSheetService.GetScaleText(sheet);
+                    string sheetIdx = PaperSheetService.GetSheetIndexText(doc, sheet);
+                    canvas.DrawText(sheet.TitleBlock.Title, tbRect.Left + 5f, tbRect.Top + fontSize + 3f, SKTextAlign.Left, font, textPaint);
+
+                    string meta1 = $"PN: {sheet.TitleBlock.PartNumber}  Rev: {sheet.TitleBlock.Revision}";
+                    string meta2 = $"Scale {scaleText} | {sheetIdx} | {sheet.TitleBlock.Units}";
+                    canvas.DrawText(meta1, tbRect.Left + 5f, tbRect.Top + tbH * 0.45f + fontSize + 2f, SKTextAlign.Left, font, textPaint);
+                    canvas.DrawText(meta2, tbRect.Left + 5f, tbRect.Bottom - 4f, SKTextAlign.Left, font, textPaint);
                 }
             }
         }
@@ -253,40 +263,113 @@ public static class SkiaViewportRenderer
     {
         foreach (HatchRegion hatch in doc.Annotations.OfType<HatchRegion>())
         {
-            var pts = new List<Vec2>();
-            foreach (Guid eid in hatch.BoundaryEntityIds)
-            {
-                if (doc.GetEntity(eid) is LineEntity line)
-                {
-                    PointEntity? a = doc.GetPoint(line.StartPointId);
-                    if (a is not null) pts.Add(new Vec2(a.X, a.Y));
-                }
-            }
-            if (pts.Count < 3) continue;
-
-            using var path = new SKPath();
-            Vec2 first = camera.WorldToScreen(pts[0], width, height);
-            path.MoveTo((float)first.X, (float)first.Y);
-            for (int i = 1; i < pts.Count; i++)
-            {
-                Vec2 p = camera.WorldToScreen(pts[i], width, height);
-                path.LineTo((float)p.X, (float)p.Y);
-            }
-            path.Close();
+            HatchGeometry geom = HatchLoopResolver.Resolve(doc, hatch);
+            if (geom.Loops.Count == 0) continue;
 
             SKColor baseColor = SKColor.TryParse(hatch.ColorHex, out SKColor parsed)
                 ? parsed
                 : theme.FullyConstrained;
-            byte alpha = (byte)Math.Clamp((int)(hatch.Opacity * 255), 20, 220);
+            byte alpha = (byte)Math.Clamp((int)(hatch.Opacity * 255), 25, 235);
 
-            using var fillPaint = new SKPaint
+            if (hatch.Pattern == HatchPattern.Solid)
             {
-                Color = baseColor.WithAlpha(alpha),
-                Style = SKPaintStyle.Fill,
-                IsAntialias = true
-            };
-            canvas.DrawPath(path, fillPaint);
+                using var path = BuildLoopsSkPath(geom.Loops, width, height, camera);
+                using var fillPaint = new SKPaint
+                {
+                    Color = baseColor.WithAlpha(alpha),
+                    Style = SKPaintStyle.Fill,
+                    IsAntialias = true
+                };
+                canvas.DrawPath(path, fillPaint);
+            }
+            else if (hatch.Pattern is HatchPattern.Ansi31 or HatchPattern.Cross)
+            {
+                using var linePaint = new SKPaint
+                {
+                    Color = baseColor.WithAlpha(Math.Max(alpha, (byte)150)),
+                    StrokeWidth = 1f,
+                    Style = SKPaintStyle.Stroke,
+                    IsAntialias = true
+                };
+                foreach (var (s, e) in geom.PatternLines)
+                {
+                    Vec2 ss = camera.WorldToScreen(s, width, height);
+                    Vec2 se = camera.WorldToScreen(e, width, height);
+                    canvas.DrawLine((float)ss.X, (float)ss.Y, (float)se.X, (float)se.Y, linePaint);
+                }
+            }
+            else if (hatch.Pattern == HatchPattern.Dots)
+            {
+                using var dotPaint = new SKPaint
+                {
+                    Color = baseColor.WithAlpha(Math.Max(alpha, (byte)160)),
+                    Style = SKPaintStyle.Fill,
+                    IsAntialias = true
+                };
+                foreach (Vec2 dot in geom.PatternDots)
+                {
+                    Vec2 sd = camera.WorldToScreen(dot, width, height);
+                    canvas.DrawCircle((float)sd.X, (float)sd.Y, 1.4f, dotPaint);
+                }
+            }
         }
+    }
+
+    private static SKPath BuildLoopsSkPath(
+        IReadOnlyList<ClosedProfileLoop> loops,
+        float width,
+        float height,
+        CameraState camera)
+    {
+        var path = new SKPath { FillType = SKPathFillType.EvenOdd };
+        foreach (ClosedProfileLoop loop in loops)
+        {
+            if (loop.Segments.Count == 1 && loop.Segments[0] is ProfileFullCircle circle)
+            {
+                Vec2 sc = camera.WorldToScreen(circle.Center, width, height);
+                float sr = (float)(circle.Radius * camera.ZoomPxPerMm);
+                path.AddCircle((float)sc.X, (float)sc.Y, sr);
+                continue;
+            }
+
+            bool started = false;
+            foreach (ProfileCurve seg in loop.Segments)
+            {
+                if (seg is ProfileLineSegment line)
+                {
+                    Vec2 ss = camera.WorldToScreen(line.Start, width, height);
+                    Vec2 se = camera.WorldToScreen(line.End, width, height);
+                    if (!started)
+                    {
+                        path.MoveTo((float)ss.X, (float)ss.Y);
+                        started = true;
+                    }
+                    path.LineTo((float)se.X, (float)se.Y);
+                }
+                else if (seg is ProfileArcSegment arc)
+                {
+                    Vec2 ss = camera.WorldToScreen(arc.Start, width, height);
+                    if (!started)
+                    {
+                        path.MoveTo((float)ss.X, (float)ss.Y);
+                        started = true;
+                    }
+                    Vec2 sc = camera.WorldToScreen(arc.Center, width, height);
+                    float sr = (float)(arc.Radius * camera.ZoomPxPerMm);
+                    double sAng = (arc.Start - arc.Center).Angle();
+                    double eAng = (arc.End - arc.Center).Angle();
+                    double sweepW = Geometry2D.GetArcSweepRadians(sAng, eAng, arc.IsCcw);
+                    float sDeg = -(float)UnitConverter.RadiansToDegrees(sAng);
+                    float sweepDeg = arc.IsCcw ? -(float)UnitConverter.RadiansToDegrees(sweepW) : (float)UnitConverter.RadiansToDegrees(sweepW);
+                    path.ArcTo(new SKRect((float)sc.X - sr, (float)sc.Y - sr, (float)sc.X + sr, (float)sc.Y + sr), sDeg, sweepDeg, false);
+                }
+            }
+            if (started)
+            {
+                path.Close();
+            }
+        }
+        return path;
     }
 
     private static void DrawEntities(
@@ -532,31 +615,36 @@ public static class SkiaViewportRenderer
         RenderTheme theme)
     {
         using var font = new SKFont { Size = 11.5f };
-        using var linePaint = new SKPaint { Color = theme.DimensionColor, StrokeWidth = 1f, IsAntialias = true };
+        using var linePaint = new SKPaint { Color = theme.DimensionColor.WithAlpha(190), StrokeWidth = 1f, IsAntialias = true };
         using var textPaint = new SKPaint { Color = theme.DimensionColor, IsAntialias = true };
 
         foreach (ConstraintDefinition c in doc.Constraints)
         {
             if (!c.IsDimensional || c.EntityIds.Count == 0) continue;
 
-            double val = !c.IsDriving && solveResult is not null && solveResult.DrivenDimensionValues.TryGetValue(c.Id, out double dv)
-                ? dv
-                : c.Value;
+            if (c.EntityIds.Count >= 2 &&
+                doc.GetPoint(c.EntityIds[0]) is { } p1 &&
+                doc.GetPoint(c.EntityIds[1]) is { } p2)
+            {
+                Vec2 w1 = new(p1.X, p1.Y);
+                Vec2 w2 = new(p2.X, p2.Y);
+                Vec2 s1 = camera.WorldToScreen(w1, width, height);
+                Vec2 s2 = camera.WorldToScreen(w2, width, height);
+                Vec2 offsetDir = (w2 - w1).Normalized().Perpendicular();
+                Vec2 off = new(c.LabelOffsetX, c.LabelOffsetY);
+                if (off.LengthSquared < 1e-6) off = offsetDir * 6.0 / Math.Max(camera.ZoomPxPerMm, 0.1);
+                Vec2 d1 = camera.WorldToScreen(w1 + off, width, height);
+                Vec2 d2 = camera.WorldToScreen(w2 + off, width, height);
+                canvas.DrawLine((float)s1.X, (float)s1.Y, (float)d1.X, (float)d1.Y, linePaint);
+                canvas.DrawLine((float)s2.X, (float)s2.Y, (float)d2.X, (float)d2.Y, linePaint);
+                canvas.DrawLine((float)d1.X, (float)d1.Y, (float)d2.X, (float)d2.Y, linePaint);
+            }
 
             Vec2 midWorld = GetDimensionMidpoint(doc, c);
             Vec2 labelWorld = new(midWorld.X + c.LabelOffsetX, midWorld.Y + c.LabelOffsetY + 6.0 / Math.Max(camera.ZoomPxPerMm, 0.1));
             Vec2 sLabel = camera.WorldToScreen(labelWorld, width, height);
 
-            DisplayUnit unit = c.Format.DisplayUnitOverride ?? doc.DefaultUnit;
-            string formatted = c.Kind == ConstraintKind.Angle
-                ? $"{UnitConverter.RadiansToDegrees(val).ToString($"F{c.Format.DecimalPlaces}")}°"
-                : $"{c.Format.Prefix}{UnitConverter.FromMillimeters(val, unit).ToString($"F{c.Format.DecimalPlaces}")}{c.Format.Suffix}";
-
-            if (!c.IsDriving)
-            {
-                formatted = $"({formatted})";
-            }
-
+            string formatted = DimensionFormatter.Format(c, doc, solveResult);
             canvas.DrawText(formatted, (float)sLabel.X, (float)sLabel.Y, SKTextAlign.Center, font, textPaint);
         }
     }
@@ -571,7 +659,16 @@ public static class SkiaViewportRenderer
         Dictionary<Guid, Layer> layersById)
     {
         using var paint = new SKPaint { Color = theme.TextColor, StrokeWidth = 1.1f, IsAntialias = true, Style = SKPaintStyle.Stroke };
-        using var textPaint = new SKPaint { Color = theme.TextColor, IsAntialias = true };
+        using var fillPaint = new SKPaint { Color = theme.TextColor, IsAntialias = true, Style = SKPaintStyle.Fill };
+        using var centerDash = SKPathEffect.CreateDash([10f, 3f, 3f, 3f], 0f);
+        using var centerPaint = new SKPaint
+        {
+            Color = theme.DimensionColor,
+            StrokeWidth = 1.0f,
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            PathEffect = centerDash
+        };
 
         foreach (AnnotationEntity ann in doc.Annotations)
         {
@@ -584,7 +681,37 @@ public static class SkiaViewportRenderer
                     Vec2 s = camera.WorldToScreen(new Vec2(note.X, note.Y), width, height);
                     float pxSize = Math.Max(8f, (float)(note.FontSizeMm * camera.ZoomPxPerMm));
                     using var font = new SKFont { Size = pxSize };
-                    canvas.DrawText(note.Text, (float)s.X, (float)s.Y, SKTextAlign.Left, font, textPaint);
+                    SKTextAlign align = note.Alignment switch
+                    {
+                        TextAlignment.Center => SKTextAlign.Center,
+                        TextAlignment.Right => SKTextAlign.Right,
+                        _ => SKTextAlign.Left
+                    };
+
+                    string[] lines = note.Text.Replace("\r\n", "\n").Split('\n');
+                    canvas.Save();
+                    if (Math.Abs(note.RotationDeg) > 1e-6)
+                    {
+                        canvas.RotateDegrees(-(float)note.RotationDeg, (float)s.X, (float)s.Y);
+                    }
+
+                    float lineHeight = pxSize * 1.25f;
+                    float maxW = 0f;
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        maxW = Math.Max(maxW, font.MeasureText(lines[i]));
+                        canvas.DrawText(lines[i], (float)s.X, (float)s.Y + i * lineHeight, align, font, fillPaint);
+                    }
+
+                    if (note.HasBorder)
+                    {
+                        float boxX = align == SKTextAlign.Center ? (float)s.X - maxW * 0.5f - 4f
+                            : align == SKTextAlign.Right ? (float)s.X - maxW - 4f
+                            : (float)s.X - 4f;
+                        var box = SKRect.Create(boxX, (float)s.Y - pxSize, maxW + 8f, lines.Length * lineHeight + 4f);
+                        canvas.DrawRect(box, paint);
+                    }
+                    canvas.Restore();
                     break;
                 }
 
@@ -596,26 +723,87 @@ public static class SkiaViewportRenderer
                         Vec2 sb = camera.WorldToScreen(new Vec2(leader.Points[i + 1].X, leader.Points[i + 1].Y), width, height);
                         canvas.DrawLine((float)sa.X, (float)sa.Y, (float)sb.X, (float)sb.Y, paint);
                     }
+
+                    Vec2 pHead = camera.WorldToScreen(new Vec2(leader.Points[0].X, leader.Points[0].Y), width, height);
+                    if (leader.UseDotTerminator)
+                    {
+                        canvas.DrawCircle((float)pHead.X, (float)pHead.Y, 3f, fillPaint);
+                    }
+                    else
+                    {
+                        Vec2 pNext = camera.WorldToScreen(new Vec2(leader.Points[1].X, leader.Points[1].Y), width, height);
+                        Vec2 d = (pNext - pHead).Normalized();
+                        Vec2 n = d.Perpendicular();
+                        Vec2 w1 = pHead + d * 8f + n * 3.5f;
+                        Vec2 w2 = pHead + d * 8f - n * 3.5f;
+                        canvas.DrawLine((float)pHead.X, (float)pHead.Y, (float)w1.X, (float)w1.Y, paint);
+                        canvas.DrawLine((float)pHead.X, (float)pHead.Y, (float)w2.X, (float)w2.Y, paint);
+                    }
+
                     Vec2 tail = camera.WorldToScreen(new Vec2(leader.Points[^1].X, leader.Points[^1].Y), width, height);
-                    using var font = new SKFont { Size = Math.Max(9f, (float)(leader.FontSizeMm * camera.ZoomPxPerMm)) };
-                    canvas.DrawText(leader.Text, (float)tail.X + 4f, (float)tail.Y - 4f, SKTextAlign.Left, font, textPaint);
+                    float pxSize = Math.Max(9f, (float)(leader.FontSizeMm * camera.ZoomPxPerMm));
+                    using var font = new SKFont { Size = pxSize };
+                    string[] lines = leader.Text.Replace("\r\n", "\n").Split('\n');
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        canvas.DrawText(lines[i], (float)tail.X + 4f, (float)tail.Y - 4f + i * pxSize * 1.2f, SKTextAlign.Left, font, fillPaint);
+                    }
                     break;
                 }
 
                 case CenterMark cm:
                 {
                     SketchEntity? target = doc.GetEntity(cm.TargetCurveId);
-                    PointEntity? center = target switch
+                    (PointEntity? center, double radius) = target switch
                     {
-                        CircleEntity c => doc.GetPoint(c.CenterPointId),
-                        ArcEntity a => doc.GetPoint(a.CenterPointId),
-                        _ => null
+                        CircleEntity c => (doc.GetPoint(c.CenterPointId), c.Radius),
+                        ArcEntity a => (doc.GetPoint(a.CenterPointId), a.Radius),
+                        _ => (null, 0.0)
                     };
                     if (center is null) continue;
                     Vec2 sc = camera.WorldToScreen(new Vec2(center.X, center.Y), width, height);
-                    float tick = 6f;
-                    canvas.DrawLine((float)sc.X - tick, (float)sc.Y, (float)sc.X + tick, (float)sc.Y, paint);
-                    canvas.DrawLine((float)sc.X, (float)sc.Y - tick, (float)sc.X, (float)sc.Y + tick, paint);
+                    float crossPx = 5f;
+                    canvas.DrawLine((float)sc.X - crossPx, (float)sc.Y, (float)sc.X + crossPx, (float)sc.Y, centerPaint);
+                    canvas.DrawLine((float)sc.X, (float)sc.Y - crossPx, (float)sc.X, (float)sc.Y + crossPx, centerPaint);
+
+                    if (cm.ShowExtensionLines && radius > Tolerances.GeoEps)
+                    {
+                        float gapPx = (float)(cm.GapMm * camera.ZoomPxPerMm);
+                        float extPx = (float)((radius + cm.ExtensionMm) * camera.ZoomPxPerMm);
+                        if (extPx > crossPx + gapPx)
+                        {
+                            float inner = crossPx + gapPx;
+                            canvas.DrawLine((float)sc.X + inner, (float)sc.Y, (float)sc.X + extPx, (float)sc.Y, centerPaint);
+                            canvas.DrawLine((float)sc.X - inner, (float)sc.Y, (float)sc.X - extPx, (float)sc.Y, centerPaint);
+                            canvas.DrawLine((float)sc.X, (float)sc.Y + inner, (float)sc.X, (float)sc.Y + extPx, centerPaint);
+                            canvas.DrawLine((float)sc.X, (float)sc.Y - inner, (float)sc.X, (float)sc.Y - extPx, centerPaint);
+                        }
+                    }
+                    break;
+                }
+
+                case CenterLine cl:
+                {
+                    if (doc.GetEntity(cl.FirstEntityId) is LineEntity l1 &&
+                        doc.GetEntity(cl.SecondEntityId) is LineEntity l2 &&
+                        doc.GetPoint(l1.StartPointId) is { } a1 && doc.GetPoint(l1.EndPointId) is { } b1 &&
+                        doc.GetPoint(l2.StartPointId) is { } a2 && doc.GetPoint(l2.EndPointId) is { } b2)
+                    {
+                        Vec2 p1a = new(a1.X, a1.Y);
+                        Vec2 p1b = new(b1.X, b1.Y);
+                        Vec2 p2a = new(a2.X, a2.Y);
+                        Vec2 p2b = new(b2.X, b2.Y);
+                        if ((p1b - p1a).Dot(p2b - p2a) < 0)
+                        {
+                            (p2a, p2b) = (p2b, p2a);
+                        }
+                        Vec2 midA = Vec2.Lerp(p1a, p2a, 0.5);
+                        Vec2 midB = Vec2.Lerp(p1b, p2b, 0.5);
+                        Vec2 dir = (midB - midA).Normalized();
+                        Vec2 sa = camera.WorldToScreen(midA - dir * cl.ExtensionMm, width, height);
+                        Vec2 sb = camera.WorldToScreen(midB + dir * cl.ExtensionMm, width, height);
+                        canvas.DrawLine((float)sa.X, (float)sa.Y, (float)sb.X, (float)sb.Y, centerPaint);
+                    }
                     break;
                 }
             }

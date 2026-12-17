@@ -128,4 +128,53 @@ public class SkiaRenderingAndHitTestTests
         var crossed = hitTester.SelectByBox(winEnd, winStart, camera, 400, 300, doc);
         crossed.ShouldContain(line.Id);
     }
+
+    [Fact]
+    public void HeadlessRender_AnnotationsHatchAndPaperSheet_RenderInDesignAndHideInCamView()
+    {
+        var doc = CadDocument.CreateDefault();
+        Guid geomLayer = doc.Layers[0].Id;
+        Guid dimLayer = doc.Layers[1].Id;
+
+        var p0 = new PointEntity { LayerId = geomLayer, X = 0, Y = 0 };
+        var p1 = new PointEntity { LayerId = geomLayer, X = 40, Y = 0 };
+        var p2 = new PointEntity { LayerId = geomLayer, X = 40, Y = 30 };
+        var p3 = new PointEntity { LayerId = geomLayer, X = 0, Y = 30 };
+        var l0 = new LineEntity { LayerId = geomLayer, StartPointId = p0.Id, EndPointId = p1.Id };
+        var l1 = new LineEntity { LayerId = geomLayer, StartPointId = p1.Id, EndPointId = p2.Id };
+        var l2 = new LineEntity { LayerId = geomLayer, StartPointId = p2.Id, EndPointId = p3.Id };
+        var l3 = new LineEntity { LayerId = geomLayer, StartPointId = p3.Id, EndPointId = p0.Id };
+        var cPt = new PointEntity { LayerId = geomLayer, X = 20, Y = 15 };
+        var circle = new CircleEntity { LayerId = geomLayer, CenterPointId = cPt.Id, Radius = 5.0 };
+
+        doc.Entities.AddRange([p0, p1, p2, p3, l0, l1, l2, l3, cPt, circle]);
+        doc.Annotations.AddRange([
+            new HatchRegion { LayerId = dimLayer, BoundaryEntityIds = { l0.Id, l1.Id, l2.Id, l3.Id, circle.Id }, Pattern = HatchPattern.Ansi31, ColorHex = "#38BDF8", Opacity = 0.8 },
+            new CenterMark { LayerId = dimLayer, TargetCurveId = circle.Id },
+            new CenterLine { LayerId = dimLayer, FirstEntityId = l0.Id, SecondEntityId = l2.Id },
+            new LeaderCallout { LayerId = dimLayer, Points = { (20, 15), (45, 35) }, Text = "Ø10" },
+            new TextNote { LayerId = dimLayer, X = 0, Y = -10, Text = "NOTE A", HasBorder = true }
+        ]);
+        doc.Sheets.Add(PaperSheetService.CreateSheet("Sheet 1", PaperStandardSize.A4, SheetOrientation.Landscape, 1, 1, -20, -20));
+
+        var camera = new CameraState(20, 15, 4.0);
+        using SKBitmap designBmp = HeadlessRenderer.RenderToBitmap(400, 300, doc, null, camera,
+            new RenderOptions { IsCamView = false, ShowGrid = false });
+        using SKBitmap camBmp = HeadlessRenderer.RenderToBitmap(400, 300, doc, null, camera,
+            new RenderOptions { IsCamView = true, ShowGrid = false });
+
+        // Design view includes sheet/hatch/annotations -> differs substantially from CAM view
+        int diffPixels = 0;
+        for (int y = 0; y < 300; y += 5)
+        {
+            for (int x = 0; x < 400; x += 5)
+            {
+                if (designBmp.GetPixel(x, y) != camBmp.GetPixel(x, y))
+                {
+                    diffPixels++;
+                }
+            }
+        }
+        diffPixels.ShouldBeGreaterThan(50);
+    }
 }
