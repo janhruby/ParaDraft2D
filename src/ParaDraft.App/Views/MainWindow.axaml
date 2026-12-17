@@ -1,0 +1,184 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ParaDraft.App.ViewModels"
+        xmlns:ctrl="using:ParaDraft.App.Controls"
+        x:Class="ParaDraft.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="ParaDraft2D"
+        Width="1360"
+        Height="840"
+        Background="#0F1115">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewTabCommand}" />
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- Top File Tabs & View Mode Bar -->
+    <Border Grid.Row="0" Background="#161920" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="8,4">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="ParaDraft2D" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#38BDF8" />
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DocumentTabViewModel">
+                <Button Content="{Binding Title}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectTabCommand}"
+                        CommandParameter="{Binding}"
+                        Padding="10,4" FontSize="12" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="+" Command="{Binding NewTabCommand}" Padding="8,4" FontSize="12" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="Design" Command="{Binding SetDesignViewCommand}" Padding="10,4" FontSize="12" />
+          <Button Content="CAM" Command="{Binding SetCamViewCommand}" Padding="10,4" FontSize="12" />
+          <Button Content="Theme" Command="{Binding ToggleThemeCommand}" Padding="10,4" FontSize="12" />
+          <Button Content="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" Padding="10,4" FontSize="12" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Tool & Constraint Ribbon -->
+    <Border Grid.Row="1" Background="#1B1F27" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="8,5">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <Button Content="Select" Command="{Binding SelectToolCommand}" CommandParameter="select" Padding="8,4" FontSize="11.5" />
+        <Button Content="Point" Command="{Binding SelectToolCommand}" CommandParameter="point" Padding="8,4" FontSize="11.5" />
+        <Button Content="Line (L)" Command="{Binding SelectToolCommand}" CommandParameter="line" Padding="8,4" FontSize="11.5" />
+        <Button Content="Rect (R)" Command="{Binding SelectToolCommand}" CommandParameter="rect2pt" Padding="8,4" FontSize="11.5" />
+        <Button Content="Circle (C)" Command="{Binding SelectToolCommand}" CommandParameter="circle" Padding="8,4" FontSize="11.5" />
+        <Button Content="Arc (A)" Command="{Binding SelectToolCommand}" CommandParameter="arc3pt" Padding="8,4" FontSize="11.5" />
+        <Button Content="Slot" Command="{Binding SelectToolCommand}" CommandParameter="slot" Padding="8,4" FontSize="11.5" />
+        <Button Content="Polygon" Command="{Binding SelectToolCommand}" CommandParameter="polygon" Padding="8,4" FontSize="11.5" />
+        <Border Width="1" Background="#2E3542" Margin="6,2" />
+        <ToggleButton Content="Construction (X)" IsChecked="{Binding IsConstructionMode}" Padding="8,4" FontSize="11.5" />
+        <ToggleButton Content="Lineweights" IsChecked="{Binding PrintLineweights}" Padding="8,4" FontSize="11.5" />
+        <Button Content="Undo" Command="{Binding UndoCommand}" Padding="8,4" FontSize="11.5" />
+        <Button Content="Redo" Command="{Binding RedoCommand}" Padding="8,4" FontSize="11.5" />
+      </StackPanel>
+    </Border>
+
+    <!-- Main 3-Column Workspace -->
+    <Grid Grid.Row="2" ColumnDefinitions="230,*,240">
+      <!-- Left Panel: Parameters & Layers -->
+      <Border Grid.Column="0" Background="#161920" BorderBrush="#272D38" BorderThickness="0,0,1,0" Padding="8">
+        <ScrollViewer>
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="PARAMETERS" FontWeight="SemiBold" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="+" Command="{Binding AddSampleParameterCommand}" Padding="6,2" FontSize="11" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Parameters}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ParameterItemViewModel">
+                  <Border Background="#1E232D" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Medium" Foreground="#E2E8F0" />
+                        <TextBlock Text="{Binding Expression}" FontSize="11" Foreground="#94A3B8" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding EvaluatedMm, StringFormat='{}{0:F2} mm'}"
+                                 FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="LAYERS" FontWeight="SemiBold" FontSize="11" Foreground="#94A3B8" Margin="0,6,0,0" />
+            <ItemsControl ItemsSource="{Binding Layers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LayerItemViewModel">
+                  <Border Background="#1E232D" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#E2E8F0" VerticalAlignment="Center" />
+                      <CheckBox Grid.Column="1" IsChecked="{Binding IsVisible}" Content="Vis" FontSize="10" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Center SkiaSharp Viewport + Command Palette Overlay -->
+      <Grid Grid.Column="1">
+        <ctrl:CadViewportControl x:Name="Viewport"
+                                 Document="{Binding CurrentDocument}"
+                                 SolveResult="{Binding CurrentSolveResult}"
+                                 Camera="{Binding ActiveTab.Camera, Mode=TwoWay}"
+                                 RenderOptions="{Binding CurrentRenderOptions}" />
+
+        <Border IsVisible="{Binding IsCommandPaletteOpen}"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+                Width="440" MaxHeight="340"
+                Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
+                CornerRadius="8" Padding="10">
+          <StackPanel Spacing="8">
+            <TextBox x:Name="PaletteSearchBox"
+                     Text="{Binding CommandPaletteQuery}"
+                     PlaceholderText="Type a command, tool, or view..." />
+            <ListBox ItemsSource="{Binding FilteredPaletteEntries}" MaxHeight="250">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CommandPaletteEntry">
+                  <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteEntryCommand}"
+                          CommandParameter="{Binding}"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          Background="Transparent">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Title}" FontSize="12" Foreground="#E2E8F0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Shortcut}" FontSize="11" Foreground="#94A3B8" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Right Inspector -->
+      <Border Grid.Column="2" Background="#161920" BorderBrush="#272D38" BorderThickness="1,0,0,0" Padding="8">
+        <ScrollViewer>
+          <StackPanel Spacing="10">
+            <TextBlock Text="INSPECTOR" FontWeight="SemiBold" FontSize="11" Foreground="#94A3B8" />
+            <TextBlock Text="{Binding SelectionSummary}" FontSize="12" Foreground="#E2E8F0" />
+            <TextBlock Text="ACTIVE CONSTRAINTS" FontWeight="SemiBold" FontSize="11" Foreground="#94A3B8" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding ActiveConstraints}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Background="#1E232D" CornerRadius="3" Padding="6,3" Margin="0,0,0,3">
+                    <TextBlock Text="{Binding}" FontSize="11" Foreground="#CBD5E1" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- Bottom Status Bar -->
+    <Border Grid.Row="3" Background="#161920" BorderBrush="#272D38" BorderThickness="0,1,0,0" Padding="10,4">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <Button Command="{Binding HighlightDofIssuesCommand}" Background="Transparent" Padding="4,2">
+          <TextBlock Text="{Binding DofStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#22C55E" />
+        </Button>
+        <TextBlock Grid.Column="2" Text="{Binding CursorX, StringFormat='X: {0:F2} mm'}" FontSize="11.5" Foreground="#CBD5E1" Margin="12,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Text="{Binding CursorY, StringFormat='Y: {0:F2} mm'}" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,12,0" VerticalAlignment="Center" />
+        <CheckBox Grid.Column="4" IsChecked="{Binding SnapEnabled}" Content="Snap" FontSize="11.5" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
