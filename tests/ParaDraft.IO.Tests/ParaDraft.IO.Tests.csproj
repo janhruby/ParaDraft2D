@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\ParaDraft.Cli\ParaDraft.Cli.csproj" />
     <ProjectReference Include="..\..\src\ParaDraft.Core\ParaDraft.Core.csproj" />
     <ProjectReference Include="..\..\src\ParaDraft.Document\ParaDraft.Document.csproj" />
     <ProjectReference Include="..\..\src\ParaDraft.IO\ParaDraft.IO.csproj" />

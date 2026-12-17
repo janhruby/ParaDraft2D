@@ -33,6 +33,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParaDraft.Tools", "src\Para
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParaDraft.Tools.Tests", "tests\ParaDraft.Tools.Tests\ParaDraft.Tools.Tests.csproj", "{7DB311CA-0595-4A71-BC93-F97729E40E51}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParaDraft.Cli", "src\ParaDraft.Cli\ParaDraft.Cli.csproj", "{B930B377-B978-4EB7-8BCC-7237DC31B6D1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -223,6 +225,18 @@ Global
 		{7DB311CA-0595-4A71-BC93-F97729E40E51}.Release|x64.Build.0 = Release|Any CPU
 		{7DB311CA-0595-4A71-BC93-F97729E40E51}.Release|x86.ActiveCfg = Release|Any CPU
 		{7DB311CA-0595-4A71-BC93-F97729E40E51}.Release|x86.Build.0 = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|x64.Build.0 = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Debug|x86.Build.0 = Debug|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|x64.ActiveCfg = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|x64.Build.0 = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|x86.ActiveCfg = Release|Any CPU
+		{B930B377-B978-4EB7-8BCC-7237DC31B6D1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
