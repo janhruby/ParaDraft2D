@@ -120,7 +120,8 @@
                                  Document="{Binding CurrentDocument}"
                                  SolveResult="{Binding CurrentSolveResult}"
                                  Camera="{Binding ActiveTab.Camera, Mode=TwoWay}"
-                                 RenderOptions="{Binding CurrentRenderOptions}" />
+                                 RenderOptions="{Binding CurrentRenderOptions}"
+                                 ToolManager="{Binding ActiveTab.Tools}" />
 
         <Border IsVisible="{Binding IsCommandPaletteOpen}"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"

@@ -468,9 +468,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ShowGrid = true,
             ShowConstraintBadges = !IsCamView,
             ShowPoints = !IsCamView,
-            SelectedEntityIds = ActiveTab.SelectedEntityIds,
+            SelectedEntityIds = new HashSet<Guid>(ActiveTab.SelectedEntityIds),
             HoveredEntityId = ActiveTab.ToolContext.HoveredEntityId,
-            HighlightedEntityIds = ActiveTab.HighlightedEntityIds
+            HighlightedEntityIds = new HashSet<Guid>(ActiveTab.HighlightedEntityIds)
         };
     }
 

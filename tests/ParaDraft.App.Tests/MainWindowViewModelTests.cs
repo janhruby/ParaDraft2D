@@ -1,7 +1,10 @@
 using ParaDraft.App.ViewModels;
 using ParaDraft.Core;
 using ParaDraft.Document;
+using ParaDraft.Rendering;
+using ParaDraft.Solver;
 using Shouldly;
+using SkiaSharp;
 using Xunit;
 
 namespace ParaDraft.App.Tests;
@@ -49,5 +52,30 @@ public class MainWindowViewModelTests
         vm.Tabs.Count.ShouldBe(2);
         vm.ActiveTab.ShouldNotBeSameAs(starter);
         vm.ActiveTab.ToolContext.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task RenderWithToolOverlay_OnBackgroundThread_DoesNotThrow()
+    {
+        var vm = new MainWindowViewModel();
+        CadDocument doc = vm.CurrentDocument;
+        SolveResult? solveResult = vm.CurrentSolveResult;
+        CameraState camera = vm.ActiveTab.Camera;
+        RenderOptions options = vm.CurrentRenderOptions;
+        Action<IRenderOverlay> overlay = vm.ActiveTab.Tools.RenderOverlay;
+
+        await Task.Run(() =>
+        {
+            using SKSurface surface = SKSurface.Create(new SKImageInfo(800, 600));
+            SkiaViewportRenderer.Render(
+                surface.Canvas,
+                800f,
+                600f,
+                doc,
+                solveResult,
+                camera,
+                options,
+                overlay);
+        });
     }
 }

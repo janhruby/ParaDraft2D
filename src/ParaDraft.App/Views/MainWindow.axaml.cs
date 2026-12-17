@@ -13,14 +13,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        Viewport.OverlayRenderer = overlay =>
-        {
-            if (DataContext is MainWindowViewModel vm)
-            {
-                vm.ActiveTab.Tools.RenderOverlay(overlay);
-            }
-        };
-
         Viewport.CursorWorldMoved += world =>
         {
             if (DataContext is MainWindowViewModel vm)

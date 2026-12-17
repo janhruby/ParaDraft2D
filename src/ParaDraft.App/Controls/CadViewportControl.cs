@@ -9,6 +9,7 @@ using ParaDraft.Core;
 using ParaDraft.Document;
 using ParaDraft.Rendering;
 using ParaDraft.Solver;
+using ParaDraft.Tools;
 using SkiaSharp;
 using CadRenderOptions = ParaDraft.Rendering.RenderOptions;
 
@@ -37,13 +38,17 @@ public sealed class CadViewportControl : Control
             nameof(RenderOptions),
             new CadRenderOptions());
 
+    public static readonly StyledProperty<ToolManager?> ToolManagerProperty =
+        AvaloniaProperty.Register<CadViewportControl, ToolManager?>(nameof(ToolManager));
+
     static CadViewportControl()
     {
         AffectsRender<CadViewportControl>(
             DocumentProperty,
             SolveResultProperty,
             CameraProperty,
-            RenderOptionsProperty);
+            RenderOptionsProperty,
+            ToolManagerProperty);
     }
 
     public CadViewportControl()
@@ -74,6 +79,12 @@ public sealed class CadViewportControl : Control
     {
         get => GetValue(RenderOptionsProperty);
         set => SetValue(RenderOptionsProperty, value);
+    }
+
+    public ToolManager? ToolManager
+    {
+        get => GetValue(ToolManagerProperty);
+        set => SetValue(ToolManagerProperty, value);
     }
 
     public Action<IRenderOverlay>? OverlayRenderer { get; set; }
@@ -121,13 +132,17 @@ public sealed class CadViewportControl : Control
             return;
         }
 
+        ToolManager? tools = ToolManager;
+        Action<IRenderOverlay>? overlayRenderer = OverlayRenderer
+            ?? (tools is not null ? tools.RenderOverlay : null);
+
         context.Custom(new SkiaDrawOp(
             new Rect(0, 0, Bounds.Width, Bounds.Height),
             Document,
             SolveResult,
             Camera,
             RenderOptions,
-            OverlayRenderer));
+            overlayRenderer));
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
