@@ -56,12 +56,12 @@ public sealed partial class DocumentTabViewModel : ObservableObject
     public DocumentTabViewModel(CadDocument document)
     {
         Session = new DocumentSession(document, featureRegenerator: new FeatureGroupRegenerator());
-        Title = document.Name;
-        ActiveLayerId = document.Layers.FirstOrDefault()?.Id ?? Guid.Empty;
+        _title = document.Name;
+        _activeLayerId = document.Layers.FirstOrDefault()?.Id ?? Guid.Empty;
         ToolContext = new ToolContext(Session)
         {
-            ActiveLayerId = ActiveLayerId,
-            Camera = Camera
+            ActiveLayerId = _activeLayerId,
+            Camera = _camera
         };
         Tools = ToolRegistry.CreateDefaultManager(ToolContext);
     }
@@ -85,8 +85,21 @@ public sealed partial class DocumentTabViewModel : ObservableObject
     [ObservableProperty]
     private Guid _activeLayerId;
 
-    partial void OnCameraChanged(CameraState value) => ToolContext.Camera = value;
-    partial void OnActiveLayerIdChanged(Guid value) => ToolContext.ActiveLayerId = value;
+    partial void OnCameraChanged(CameraState value)
+    {
+        if (ToolContext is not null)
+        {
+            ToolContext.Camera = value;
+        }
+    }
+
+    partial void OnActiveLayerIdChanged(Guid value)
+    {
+        if (ToolContext is not null)
+        {
+            ToolContext.ActiveLayerId = value;
+        }
+    }
 
     public HashSet<Guid> SelectedEntityIds => ToolContext.SelectedEntityIds;
     public HashSet<Guid> HighlightedEntityIds { get; } = [];
@@ -161,12 +174,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         initialDoc.Grid.Subdivisions = _settings.GridSubdivisions;
         initialDoc.Grid.SnapEnabled = _settings.SnapEnabled;
 
+        BuildCommandPalette();
+
         var tab = new DocumentTabViewModel(initialDoc);
         Tabs.Add(tab);
         ActiveTab = tab;
-
-        BuildCommandPalette();
-        RefreshFromActiveTab();
     }
 
     public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
