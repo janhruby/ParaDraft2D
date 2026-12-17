@@ -2,12 +2,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ParaDraft.App.ViewModels"
         xmlns:ctrl="using:ParaDraft.App.Controls"
+        x:Name="RootWindow"
         x:Class="ParaDraft.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="ParaDraft2D"
         Width="1440"
         Height="900"
-        Background="#0F1115">
+        Background="#0F1115"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40">
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
@@ -19,12 +22,11 @@
     <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
   </Window.KeyBindings>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
-    <ctrl:AppMenuBarControl Grid.Row="0" />
-    <ctrl:TabStripHeaderControl Grid.Row="1" />
-    <ctrl:CadRibbonControl Grid.Row="2" />
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="{Binding #RootWindow.OffScreenMargin}">
+    <ctrl:WindowChromeBarControl Grid.Row="0" />
+    <ctrl:CadRibbonControl Grid.Row="1" />
 
-    <Grid Grid.Row="3" ColumnDefinitions="265,*,295">
+    <Grid Grid.Row="2" ColumnDefinitions="265,*,295">
       <ctrl:LeftSidebarControl Grid.Column="0" />
 
       <Grid Grid.Column="1">
@@ -50,6 +52,6 @@
       <ctrl:RightInspectorControl Grid.Column="2" />
     </Grid>
 
-    <ctrl:StatusBarControl Grid.Row="4" />
+    <ctrl:StatusBarControl Grid.Row="3" />
   </Grid>
 </Window>

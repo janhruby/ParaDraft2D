@@ -36,6 +36,9 @@ public sealed partial class DocumentTabViewModel : ObservableObject
     private bool _isDirty;
 
     [ObservableProperty]
+    private bool _isActive;
+
+    [ObservableProperty]
     private CameraState _camera = new(0.0, 0.0, 4.0);
 
     [ObservableProperty]

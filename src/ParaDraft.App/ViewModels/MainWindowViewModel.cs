@@ -121,6 +121,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     partial void OnActiveTabChanged(DocumentTabViewModel value)
     {
+        foreach (DocumentTabViewModel tab in Tabs)
+        {
+            tab.IsActive = ReferenceEquals(tab, value);
+        }
+
         AttachTabCallbacks(value);
         value.Tools.Activate(ActiveToolId);
         value.ToolContext.IsConstructionMode = IsConstructionMode;

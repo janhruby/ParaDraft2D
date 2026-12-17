@@ -64,15 +64,19 @@ public class MainWindowViewModelTests
         vm.CommandPalette.FilteredEntries.ShouldNotBeEmpty();
 
         DocumentTabViewModel starter = vm.ActiveTab;
+        starter.IsActive.ShouldBeTrue();
         vm.NewTabCommand.Execute(null);
 
         vm.Tabs.Count.ShouldBe(2);
         vm.ActiveTab.ShouldNotBeSameAs(starter);
+        vm.ActiveTab.IsActive.ShouldBeTrue();
+        starter.IsActive.ShouldBeFalse();
         vm.ActiveTab.ToolContext.ShouldNotBeNull();
 
         vm.CloseTabCommand.Execute(vm.ActiveTab);
         vm.Tabs.Count.ShouldBe(1);
         vm.ActiveTab.ShouldBeSameAs(starter);
+        starter.IsActive.ShouldBeTrue();
     }
 
     [Fact]

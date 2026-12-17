@@ -5,8 +5,7 @@
              xmlns:core="using:ParaDraft.Core"
              x:Class="ParaDraft.App.Controls.AppMenuBarControl"
              x:DataType="vm:MainWindowViewModel">
-  <Border Background="#12151C" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="4,1">
-    <Menu FontSize="12">
+  <Menu FontSize="12" VerticalAlignment="Center">
       <MenuItem Header="_File">
         <MenuItem Header="_New Tab" Command="{Binding NewTabCommand}" InputGesture="Ctrl+N" />
         <MenuItem Header="_Open .p2d..." Command="{Binding OpenCommand}" InputGesture="Ctrl+O" />
@@ -67,5 +66,4 @@
         <MenuItem Header="Snap to Grid" ToggleType="CheckBox" IsChecked="{Binding SnapEnabled}" />
       </MenuItem>
     </Menu>
-  </Border>
 </UserControl>

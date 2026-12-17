@@ -64,5 +64,28 @@
       <Setter Property="Margin" Value="0" />
       <Setter Property="MinWidth" Value="0" />
     </Style>
+
+    <Style Selector="Border.doc-tab">
+      <Setter Property="Background" Value="#171B24" />
+      <Setter Property="BorderBrush" Value="#272D38" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="2,1" />
+    </Style>
+
+    <Style Selector="Border.doc-tab:pointerover">
+      <Setter Property="Background" Value="#1E2430" />
+      <Setter Property="BorderBrush" Value="#374151" />
+    </Style>
+
+    <Style Selector="Border.doc-tab.active-tab">
+      <Setter Property="Background" Value="#1E2738" />
+      <Setter Property="BorderBrush" Value="#38BDF8" />
+    </Style>
+
+    <Style Selector="Menu > MenuItem">
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
   </Application.Styles>
 </Application>
