@@ -79,6 +79,27 @@ public partial class MainWindow : Window
         {
             if (DataContext is not MainWindowViewModel vm) return;
             SyncViewportSize(vm);
+
+            if (!vm.IsCommandPaletteOpen && !vm.ActiveTab.ToolContext.Hud.IsActive && e.KeyModifiers == KeyModifiers.None)
+            {
+                switch (e.Key)
+                {
+                    case Key.L: vm.ActiveToolId = "line"; e.Handled = true; Viewport.InvalidateVisual(); return;
+                    case Key.R: vm.ActiveToolId = "rect2pt"; e.Handled = true; Viewport.InvalidateVisual(); return;
+                    case Key.C: vm.ActiveToolId = "circle"; e.Handled = true; Viewport.InvalidateVisual(); return;
+                    case Key.A: vm.ActiveToolId = "arc3pt"; e.Handled = true; Viewport.InvalidateVisual(); return;
+                    case Key.S: vm.ToggleQuickMenuCommand.Execute(null); e.Handled = true; return;
+                    case Key.Z: Viewport.ZoomToFit(); e.Handled = true; return;
+                    case Key.X:
+                        vm.IsConstructionMode = !vm.IsConstructionMode;
+                        break;
+                    case Key.Escape:
+                        vm.IsQuickMenuOpen = false;
+                        vm.ActiveToolId = "select";
+                        break;
+                }
+            }
+
             vm.ActiveTab.Tools.OnKeyDown(new ToolKeyEvent(
                 e.Key.ToString(),
                 e.KeySymbol,

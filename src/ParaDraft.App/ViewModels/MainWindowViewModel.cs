@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ParaDraft.App.Services;
 using ParaDraft.Core;
 using ParaDraft.Document;
 using ParaDraft.IO;
@@ -133,16 +134,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _isCommandPaletteOpen;
 
     [ObservableProperty]
+    private bool _isQuickMenuOpen;
+
+    [ObservableProperty]
     private string _commandPaletteQuery = string.Empty;
 
     [ObservableProperty]
     private RenderOptions _currentRenderOptions = new();
 
+    [ObservableProperty]
+    private string _statusMessage = string.Empty;
+
     private readonly List<CommandPaletteEntry> _allPaletteEntries = [];
+    private readonly AppSettings _settings;
 
     public MainWindowViewModel()
     {
+        _settings = AppSettingsService.Load();
+        _isDarkTheme = _settings.IsDarkTheme;
+        _snapEnabled = _settings.SnapEnabled;
+        _printLineweights = _settings.PrintLineweights;
+
         var initialDoc = CreateSampleStarterDocument();
+        initialDoc.DefaultUnit = _settings.DefaultUnit;
+        initialDoc.Grid.MajorStepMm = _settings.GridMajorStepMm;
+        initialDoc.Grid.Subdivisions = _settings.GridSubdivisions;
+        initialDoc.Grid.SnapEnabled = _settings.SnapEnabled;
+
         var tab = new DocumentTabViewModel(initialDoc);
         Tabs.Add(tab);
         ActiveTab = tab;
@@ -180,9 +198,29 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnIsCamViewChanged(bool value) => UpdateRenderOptions();
 
-    partial void OnIsDarkThemeChanged(bool value) => UpdateRenderOptions();
+    partial void OnIsDarkThemeChanged(bool value)
+    {
+        _settings.IsDarkTheme = value;
+        AppSettingsService.Save(_settings);
+        UpdateRenderOptions();
+    }
 
-    partial void OnPrintLineweightsChanged(bool value) => UpdateRenderOptions();
+    partial void OnPrintLineweightsChanged(bool value)
+    {
+        _settings.PrintLineweights = value;
+        AppSettingsService.Save(_settings);
+        UpdateRenderOptions();
+    }
+
+    partial void OnSnapEnabledChanged(bool value)
+    {
+        _settings.SnapEnabled = value;
+        if (ActiveTab is not null)
+        {
+            ActiveTab.Session.Document.Grid.SnapEnabled = value;
+        }
+        AppSettingsService.Save(_settings);
+    }
 
     partial void OnCommandPaletteQueryChanged(string value) => FilterPalette();
 
@@ -210,12 +248,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ToggleCommandPalette()
     {
+        IsQuickMenuOpen = false;
         IsCommandPaletteOpen = !IsCommandPaletteOpen;
         if (IsCommandPaletteOpen)
         {
             CommandPaletteQuery = string.Empty;
             FilterPalette();
         }
+    }
+
+    [RelayCommand]
+    private void ToggleQuickMenu()
+    {
+        IsCommandPaletteOpen = false;
+        IsQuickMenuOpen = !IsQuickMenuOpen;
+    }
+
+    [RelayCommand]
+    private void SelectToolFromQuickMenu(string toolId)
+    {
+        ActiveToolId = toolId;
+        IsQuickMenuOpen = false;
+    }
+
+    [RelayCommand]
+    private void ExportToDesktop(string format)
+    {
+        string dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        if (string.IsNullOrWhiteSpace(dir)) dir = Path.GetTempPath();
+        string baseName = Path.GetFileNameWithoutExtension(CurrentDocument.Name);
+        if (string.IsNullOrWhiteSpace(baseName)) baseName = "drawing";
+        string outPath = Path.Combine(dir, $"{baseName}.{format}");
+
+        var options = new ExportOptions(Preset: IsCamView ? ExportPreset.CamOnly : ExportPreset.FullDrawing);
+        switch (format.ToLowerInvariant())
+        {
+            case "dxf":
+                DxfExporter.ExportToFile(CurrentDocument, outPath, options);
+                break;
+            case "svg":
+                SvgExporter.ExportToFile(CurrentDocument, outPath, options, CurrentSolveResult);
+                break;
+            case "pdf":
+                PdfExporter.ExportToFile(CurrentDocument, outPath, options, CurrentSolveResult);
+                break;
+        }
+        StatusMessage = $"Exported {outPath}";
     }
 
     [RelayCommand]
@@ -399,6 +477,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new("Clean CAM View", "View", "", () => IsCamView = true),
             new("Toggle Dark / Light Theme", "View", "", () => IsDarkTheme = !IsDarkTheme),
             new("Toggle Print Lineweights", "View", "", () => PrintLineweights = !PrintLineweights),
+            new("Export CAM DXF", "Export", "", () => ExportToDesktop("dxf")),
+            new("Export CAM SVG", "Export", "", () => ExportToDesktop("svg")),
+            new("Export Vector PDF", "Export", "", () => ExportToDesktop("pdf")),
             new("New Drawing Tab", "File", "Ctrl+N", NewTab),
             new("Undo", "Edit", "Ctrl+Z", Undo),
             new("Redo", "Edit", "Ctrl+Y", Redo)

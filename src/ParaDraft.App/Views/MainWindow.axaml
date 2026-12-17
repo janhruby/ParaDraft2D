@@ -42,6 +42,9 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
           <Button Content="Design" Command="{Binding SetDesignViewCommand}" Padding="10,4" FontSize="12" />
           <Button Content="CAM" Command="{Binding SetCamViewCommand}" Padding="10,4" FontSize="12" />
+          <Button Content="DXF" Command="{Binding ExportToDesktopCommand}" CommandParameter="dxf" Padding="8,4" FontSize="12" />
+          <Button Content="SVG" Command="{Binding ExportToDesktopCommand}" CommandParameter="svg" Padding="8,4" FontSize="12" />
+          <Button Content="PDF" Command="{Binding ExportToDesktopCommand}" CommandParameter="pdf" Padding="8,4" FontSize="12" />
           <Button Content="Theme" Command="{Binding ToggleThemeCommand}" Padding="10,4" FontSize="12" />
           <Button Content="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" Padding="10,4" FontSize="12" />
         </StackPanel>
@@ -144,6 +147,22 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+          </StackPanel>
+        </Border>
+
+        <!-- Quick Shortcut Menu (S) -->
+        <Border IsVisible="{Binding IsQuickMenuOpen}"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
+                CornerRadius="10" Padding="12">
+          <StackPanel Spacing="6" Width="210">
+            <TextBlock Text="Quick Sketch Menu (S)" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" />
+            <Button Content="Line (L)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="line" HorizontalAlignment="Stretch" />
+            <Button Content="Rectangle (R)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="rect2pt" HorizontalAlignment="Stretch" />
+            <Button Content="Circle (C)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="circle" HorizontalAlignment="Stretch" />
+            <Button Content="3-Pt Arc (A)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="arc3pt" HorizontalAlignment="Stretch" />
+            <Button Content="Slot" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="slot" HorizontalAlignment="Stretch" />
+            <Button Content="Select (Esc)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="select" HorizontalAlignment="Stretch" />
           </StackPanel>
         </Border>
       </Grid>

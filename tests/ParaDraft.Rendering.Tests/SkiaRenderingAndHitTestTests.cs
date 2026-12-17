@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ParaDraft.Core;
 using ParaDraft.Document;
 using ParaDraft.Rendering;
@@ -5,10 +6,11 @@ using ParaDraft.Solver;
 using Shouldly;
 using SkiaSharp;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace ParaDraft.Rendering.Tests;
 
-public class SkiaRenderingAndHitTestTests
+public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
 {
     [Fact]
     public void HeadlessRender_DarkAndLightThemes_MatchSpecBackgroundPixels()
@@ -176,5 +178,61 @@ public class SkiaRenderingAndHitTestTests
             }
         }
         diffPixels.ShouldBeGreaterThan(50);
+    }
+
+    [Fact]
+    public void DragFrameBudget_SolveSpatialRebuildAndSkiaRender_CompletesWithin16MsInRelease()
+    {
+        var doc = CadDocument.CreateDefault("DragPerf");
+        Guid geomLayer = doc.Layers[0].Id;
+        PointEntity origin = doc.Entities.OfType<PointEntity>().Single(p => p.IsOrigin);
+
+        // Build 4-bar linkage + 10 circles/lines (~30 entities)
+        var pGroundB = new PointEntity { LayerId = geomLayer, X = 100, Y = 0 };
+        var pCrank = new PointEntity { LayerId = geomLayer, X = 30, Y = 0 };
+        var pRocker = new PointEntity { LayerId = geomLayer, X = 75, Y = 65 };
+        doc.Entities.AddRange([
+            pGroundB, pCrank, pRocker,
+            new LineEntity { LayerId = geomLayer, StartPointId = origin.Id, EndPointId = pCrank.Id },
+            new LineEntity { LayerId = geomLayer, StartPointId = pCrank.Id, EndPointId = pRocker.Id },
+            new LineEntity { LayerId = geomLayer, StartPointId = pRocker.Id, EndPointId = pGroundB.Id }
+        ]);
+        doc.Constraints.AddRange([
+            new ConstraintDefinition { Kind = ConstraintKind.Fix, EntityIds = { pGroundB.Id }, FixX = 100, FixY = 0 },
+            new ConstraintDefinition { Kind = ConstraintKind.Distance, EntityIds = { origin.Id, pCrank.Id }, Value = 30.0, IsDriving = true },
+            new ConstraintDefinition { Kind = ConstraintKind.Distance, EntityIds = { pCrank.Id, pRocker.Id }, Value = 90.0, IsDriving = true },
+            new ConstraintDefinition { Kind = ConstraintKind.Distance, EntityIds = { pGroundB.Id, pRocker.Id }, Value = 70.0, IsDriving = true }
+        ]);
+
+        var session = new DocumentSession(doc);
+        var hitTester = new ViewportHitTester();
+        var camera = new CameraState(50, 30, 4.0);
+        var options = new RenderOptions { Theme = RenderTheme.Dark };
+
+        // Warmup JIT & Skia
+        session.PreviewDrag(new DragTarget(pCrank.Id, 25.0, 15.0));
+        hitTester.RebuildIndex(doc);
+        using (HeadlessRenderer.RenderToBitmap(800, 600, doc, session.LastSolveResult, camera, options)) { }
+
+        const int frames = 10;
+        var sw = Stopwatch.StartNew();
+        for (int i = 1; i <= frames; i++)
+        {
+            double ang = i * 0.15;
+            SolveResult res = session.PreviewDrag(new DragTarget(pCrank.Id, 30.0 * Math.Cos(ang), 30.0 * Math.Sin(ang)));
+            hitTester.RebuildIndex(doc);
+            using SKBitmap bmp = HeadlessRenderer.RenderToBitmap(800, 600, doc, res, camera, options);
+            bmp.Width.ShouldBe(800);
+        }
+        sw.Stop();
+
+        double avgMs = sw.Elapsed.TotalMilliseconds / frames;
+        output.WriteLine($"Average interactive drag+index+render frame (800x600): {avgMs:F2} ms");
+
+#if DEBUG
+        avgMs.ShouldBeLessThan(60.0);
+#else
+        avgMs.ShouldBeLessThan(16.0);
+#endif
     }
 }
