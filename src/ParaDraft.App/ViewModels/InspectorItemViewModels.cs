@@ -4,6 +4,8 @@ namespace ParaDraft.App.ViewModels;
 
 public sealed record CommandPaletteEntry(string Title, string Category, string Shortcut, Action Execute);
 
+public sealed record HudFieldCommit(int Index, string Text);
+
 public sealed partial class ParameterItemViewModel : ObservableObject
 {
     public Guid Id { get; init; }

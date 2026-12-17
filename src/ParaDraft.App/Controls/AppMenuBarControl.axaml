@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             xmlns:core="using:ParaDraft.Core"
+             x:Class="ParaDraft.App.Controls.AppMenuBarControl"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Background="#12151C" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="4,1">
+    <Menu FontSize="12">
+      <MenuItem Header="_File">
+        <MenuItem Header="_New Tab" Command="{Binding NewTabCommand}" InputGesture="Ctrl+N" />
+        <MenuItem Header="_Open .p2d..." Command="{Binding OpenCommand}" InputGesture="Ctrl+O" />
+        <ctrl:RecentFilesMenuItem Header="Recent _Files"
+                                  RecentFiles="{Binding RecentFiles}"
+                                  OpenFileCommand="{Binding OpenRecentFileCommand}" />
+        <Separator />
+        <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
+        <MenuItem Header="Save _As..." Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S" />
+        <Separator />
+        <MenuItem Header="Import _DXF..." Command="{Binding ImportDxfCommand}" />
+        <MenuItem Header="Import _SVG..." Command="{Binding ImportSvgCommand}" />
+        <MenuItem Header="Import Reference _Image..." Command="{Binding ReferenceImagesPanel.ImportReferenceImageCommand}" />
+        <Separator />
+        <MenuItem Header="_Export">
+          <MenuItem Header="DXF — CAM Only (1:1 AC1024)" Command="{Binding ExportCommand}" CommandParameter="dxf|cam" />
+          <MenuItem Header="DXF — Full Drawing" Command="{Binding ExportCommand}" CommandParameter="dxf|full" />
+          <Separator />
+          <MenuItem Header="SVG — CAM Only (1:1 mm)" Command="{Binding ExportCommand}" CommandParameter="svg|cam" />
+          <MenuItem Header="SVG — CAM Hairline Laser (0.01mm)" Command="{Binding ExportCommand}" CommandParameter="svg|hairline" />
+          <MenuItem Header="SVG — Full Drawing" Command="{Binding ExportCommand}" CommandParameter="svg|full" />
+          <Separator />
+          <MenuItem Header="PDF — Vector CAM Only" Command="{Binding ExportCommand}" CommandParameter="pdf|cam" />
+          <MenuItem Header="PDF — Full Drawing / Paper Sheets" Command="{Binding ExportCommand}" CommandParameter="pdf|full" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="_Close Tab" Command="{Binding CloseTabCommand}" />
+      </MenuItem>
+
+      <MenuItem Header="_Edit">
+        <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+        <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+        <Separator />
+        <MenuItem Header="Select _All" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A" />
+        <MenuItem Header="_Delete Selection" Command="{Binding SelectionInspector.DeleteSelectionCommand}" InputGesture="Delete" />
+        <MenuItem Header="Toggle _Construction" Command="{Binding ToggleConstructionCommand}" InputGesture="X" />
+      </MenuItem>
+
+      <MenuItem Header="_View">
+        <MenuItem Header="_Design View" Command="{Binding SetDesignViewCommand}" />
+        <MenuItem Header="Clean _CAM View" Command="{Binding SetCamViewCommand}" />
+        <MenuItem Header="Zoom to _Fit" Command="{Binding ZoomToFitCommand}" />
+        <Separator />
+        <MenuItem Header="Show _Grid" ToggleType="CheckBox" IsChecked="{Binding ShowGrid}" />
+        <MenuItem Header="Show Constraint _Badges" ToggleType="CheckBox" IsChecked="{Binding ShowConstraintBadges}" />
+        <MenuItem Header="Print _Lineweights" ToggleType="CheckBox" IsChecked="{Binding PrintLineweights}" />
+        <Separator />
+        <MenuItem Header="Toggle _Dark / Light Theme" Command="{Binding ToggleThemeCommand}" />
+        <MenuItem Header="Command _Palette" Command="{Binding ToggleCommandPaletteCommand}" InputGesture="Ctrl+K" />
+      </MenuItem>
+
+      <MenuItem Header="_Document">
+        <MenuItem Header="Default Unit: Millimeters (mm)" Command="{Binding SetDisplayUnitCommand}" CommandParameter="{x:Static core:DisplayUnit.Millimeters}" />
+        <MenuItem Header="Default Unit: Centimeters (cm)" Command="{Binding SetDisplayUnitCommand}" CommandParameter="{x:Static core:DisplayUnit.Centimeters}" />
+        <MenuItem Header="Default Unit: Meters (m)" Command="{Binding SetDisplayUnitCommand}" CommandParameter="{x:Static core:DisplayUnit.Meters}" />
+        <MenuItem Header="Default Unit: Inches (in)" Command="{Binding SetDisplayUnitCommand}" CommandParameter="{x:Static core:DisplayUnit.Inches}" />
+        <MenuItem Header="Default Unit: Feet (ft)" Command="{Binding SetDisplayUnitCommand}" CommandParameter="{x:Static core:DisplayUnit.Feet}" />
+        <Separator />
+        <MenuItem Header="Snap to Grid" ToggleType="CheckBox" IsChecked="{Binding SnapEnabled}" />
+      </MenuItem>
+    </Menu>
+  </Border>
+</UserControl>

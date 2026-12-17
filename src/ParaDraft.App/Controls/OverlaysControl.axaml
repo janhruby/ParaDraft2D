@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             x:Class="ParaDraft.App.Controls.OverlaysControl"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel>
+    <!-- Command Palette (Ctrl+K) -->
+    <Border IsVisible="{Binding CommandPalette.IsOpen}"
+            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0"
+            Width="460" MaxHeight="360"
+            Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
+            CornerRadius="8" Padding="10">
+      <StackPanel Spacing="8">
+        <TextBox Text="{Binding CommandPalette.Query}"
+                 PlaceholderText="Search tools, constraints, annotations, exports..." />
+        <ListBox ItemsSource="{Binding CommandPalette.FilteredEntries}" MaxHeight="270">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CommandPaletteEntry">
+              <Button Command="{Binding $parent[ctrl:OverlaysControl].((vm:MainWindowViewModel)DataContext).CommandPalette.ExecuteEntryCommand}"
+                      CommandParameter="{Binding}"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch"
+                      Background="Transparent">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="#38BDF8" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="#E2E8F0" />
+                  <TextBlock Grid.Column="2" Text="{Binding Shortcut}" FontSize="11" Foreground="#94A3B8" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Border>
+
+    <!-- Quick Shortcut Menu (S) -->
+    <Border IsVisible="{Binding IsQuickMenuOpen}"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
+            CornerRadius="10" Padding="12">
+      <StackPanel Spacing="5" Width="210">
+        <TextBlock Text="Quick Sketch Menu (S)" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" />
+        <Button Content="Line (L)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="line" HorizontalAlignment="Stretch" />
+        <Button Content="Rectangle (R)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="rect2pt" HorizontalAlignment="Stretch" />
+        <Button Content="Circle (C)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="circle" HorizontalAlignment="Stretch" />
+        <Button Content="3-Pt Arc (A)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="arc3pt" HorizontalAlignment="Stretch" />
+        <Button Content="Slot" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="slot" HorizontalAlignment="Stretch" />
+        <Button Content="Dimension (D)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="dimension" HorizontalAlignment="Stretch" />
+        <Button Content="Trim (T)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="trim" HorizontalAlignment="Stretch" />
+        <Button Content="Fillet (F)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="fillet" HorizontalAlignment="Stretch" />
+        <Button Content="Offset (O)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="offset" HorizontalAlignment="Stretch" />
+        <Button Content="Select (Esc)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="select" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

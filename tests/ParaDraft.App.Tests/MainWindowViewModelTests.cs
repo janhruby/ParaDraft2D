@@ -1,3 +1,4 @@
+using ParaDraft.App.Services;
 using ParaDraft.App.ViewModels;
 using ParaDraft.Core;
 using ParaDraft.Document;
@@ -12,6 +13,20 @@ namespace ParaDraft.App.Tests;
 
 public class MainWindowViewModelTests
 {
+    private sealed class StubFileDialogService(string? openPath, string? savePath) : IFileDialogService
+    {
+        public Task<string?> OpenFileAsync(string title, string filterName, IReadOnlyList<string> patterns) =>
+            Task.FromResult(openPath);
+
+        public Task<string?> SaveFileAsync(
+            string title,
+            string suggestedFileName,
+            string defaultExtension,
+            string filterName,
+            IReadOnlyList<string> patterns) =>
+            Task.FromResult(savePath);
+    }
+
     [Fact]
     public void DocumentTabViewModel_InitializesToolContextAndSyncsChanges()
     {
@@ -42,10 +57,10 @@ public class MainWindowViewModelTests
 
         vm.ActiveTab.ShouldNotBeNull();
         vm.Tabs.Count.ShouldBe(1);
-        vm.Parameters.ShouldNotBeEmpty();
-        vm.Layers.ShouldNotBeEmpty();
-        vm.ActiveConstraints.ShouldNotBeEmpty();
-        vm.FilteredPaletteEntries.ShouldNotBeEmpty();
+        vm.ParametersPanel.Parameters.ShouldNotBeEmpty();
+        vm.LayersPanel.Layers.ShouldNotBeEmpty();
+        vm.ConstraintsInspector.ActiveConstraints.ShouldNotBeEmpty();
+        vm.CommandPalette.FilteredEntries.ShouldNotBeEmpty();
 
         DocumentTabViewModel starter = vm.ActiveTab;
         vm.NewTabCommand.Execute(null);
@@ -66,33 +81,33 @@ public class MainWindowViewModelTests
         vm.NewTabCommand.Execute(null);
 
         // Parameter Add / Update / Delete
-        vm.NewParamName = "len";
-        vm.NewParamExpression = "60 mm";
-        vm.AddParameterCommand.Execute(null);
-        ParameterItemViewModel param = vm.Parameters.Single(p => p.Name == "len");
+        vm.ParametersPanel.NewParamName = "len";
+        vm.ParametersPanel.NewParamExpression = "60 mm";
+        vm.ParametersPanel.AddParameterCommand.Execute(null);
+        ParameterItemViewModel param = vm.ParametersPanel.Parameters.Single(p => p.Name == "len");
         param.EvaluatedMm.ShouldBe(60.0, 1e-6);
 
         param.Expression = "75 mm";
         param.Comment = "Updated";
-        vm.UpdateParameterCommand.Execute(param);
-        vm.Parameters.Single(p => p.Name == "len").EvaluatedMm.ShouldBe(75.0, 1e-6);
+        vm.ParametersPanel.UpdateParameterCommand.Execute(param);
+        vm.ParametersPanel.Parameters.Single(p => p.Name == "len").EvaluatedMm.ShouldBe(75.0, 1e-6);
 
-        vm.DeleteParameterCommand.Execute(param);
-        vm.Parameters.ShouldBeEmpty();
+        vm.ParametersPanel.DeleteParameterCommand.Execute(param);
+        vm.ParametersPanel.Parameters.ShouldBeEmpty();
 
         // Layer Add / Update / Delete
-        int initialLayers = vm.Layers.Count;
-        vm.AddLayerCommand.Execute(null);
-        vm.Layers.Count.ShouldBe(initialLayers + 1);
-        LayerItemViewModel addedLayer = vm.Layers[^1];
+        int initialLayers = vm.LayersPanel.Layers.Count;
+        vm.LayersPanel.AddLayerCommand.Execute(null);
+        vm.LayersPanel.Layers.Count.ShouldBe(initialLayers + 1);
+        LayerItemViewModel addedLayer = vm.LayersPanel.Layers[^1];
         addedLayer.Name = "Cut";
         addedLayer.IsCamExportable = false;
-        vm.UpdateLayerCommand.Execute(addedLayer);
+        vm.LayersPanel.UpdateLayerCommand.Execute(addedLayer);
         vm.CurrentDocument.Layers.Last().Name.ShouldBe("Cut");
-        vm.DeleteLayerCommand.Execute(addedLayer);
-        vm.Layers.Count.ShouldBe(initialLayers);
+        vm.LayersPanel.DeleteLayerCommand.Execute(addedLayer);
+        vm.LayersPanel.Layers.Count.ShouldBe(initialLayers);
 
-        // Draw a rectangle via entities, constrain, format dimension, hatch, sheet
+        // Draw rectangle, constrain, format dimension, hatch, sheet
         Guid layerId = vm.ActiveTab.ActiveLayerId;
         var p0 = new PointEntity { LayerId = layerId, X = 0, Y = 0 };
         var p1 = new PointEntity { LayerId = layerId, X = 40, Y = 0 };
@@ -106,67 +121,70 @@ public class MainWindowViewModelTests
 
         vm.ActiveTab.SelectedEntityIds.Clear();
         vm.ActiveTab.SelectedEntityIds.Add(l0.Id);
-        vm.DimensionExpression = "55 mm";
-        vm.ApplyConstraintCommand.Execute("Distance");
-        vm.ActiveConstraints.Count.ShouldBe(1);
+        vm.ToolHud.DimensionExpression = "55 mm";
+        vm.ConstraintsInspector.ApplyConstraintCommand.Execute("Distance");
+        vm.ConstraintsInspector.ActiveConstraints.Count.ShouldBe(1);
 
-        vm.SelectedConstraint = vm.ActiveConstraints[0];
-        vm.HasSelectedDimensionalConstraint.ShouldBeTrue();
-        vm.DimPrefix = "L=";
-        vm.DimToleranceMode = ToleranceMode.Symmetric;
-        vm.DimUpperTolMm = 0.05;
-        vm.ApplyDimensionFormatCommand.Execute(null);
+        vm.ConstraintsInspector.SelectedConstraint = vm.ConstraintsInspector.ActiveConstraints[0];
+        vm.ConstraintsInspector.HasSelectedDimensionalConstraint.ShouldBeTrue();
+        vm.ConstraintsInspector.DimPrefix = "L=";
+        vm.ConstraintsInspector.DimToleranceMode = ToleranceMode.Symmetric;
+        vm.ConstraintsInspector.DimUpperTolMm = 0.05;
+        vm.ConstraintsInspector.ApplyDimensionFormatCommand.Execute(null);
         vm.CurrentDocument.Constraints[0].Format.Prefix.ShouldBe("L=");
 
         // Hatch
         vm.ActiveTab.SelectedEntityIds.Clear();
-        vm.AddHatchCommand.Execute(null);
-        vm.Annotations.Count.ShouldBe(1);
+        vm.AnnotationsInspector.AddHatchCommand.Execute(null);
+        vm.AnnotationsInspector.Annotations.Count.ShouldBe(1);
 
         // Paper Sheet & TitleBlock
-        vm.AddSheetCommand.Execute(null);
-        vm.Sheets.Count.ShouldBe(1);
-        vm.SelectedSheet = vm.Sheets[0];
-        vm.TbPartNumber = "PD-101";
-        vm.ApplySheetEditsCommand.Execute(null);
+        vm.SheetsPanel.AddSheetCommand.Execute(null);
+        vm.SheetsPanel.Sheets.Count.ShouldBe(1);
+        vm.SheetsPanel.SelectedSheet = vm.SheetsPanel.Sheets[0];
+        vm.SheetsPanel.TbPartNumber = "PD-101";
+        vm.SheetsPanel.ApplySheetEditsCommand.Execute(null);
         vm.CurrentDocument.Sheets[0].TitleBlock.PartNumber.ShouldBe("PD-101");
     }
 
     [Fact]
-    public void SaveOpenAndHudSync_WorkWithoutErrors()
+    public async Task MvvmFileDialogService_AndHudSync_WorkWithoutUiCodeBehind()
     {
         var vm = new MainWindowViewModel();
-        string tempDir = Path.Combine(Path.GetTempPath(), $"paradraft_app_test_{Guid.NewGuid():N}");
+        string tempDir = Path.Combine(Path.GetTempPath(), $"paradraft_mvvm_test_{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDir);
         try
         {
             string p2dPath = Path.Combine(tempDir, "sample.p2d");
-            vm.SaveActiveTabToPath(p2dPath);
+            string svgPath = Path.Combine(tempDir, "cam.svg");
+
+            vm.AttachServices(new StubFileDialogService(p2dPath, p2dPath), AvaloniaThemeService.Instance, null);
+            await vm.SaveAsCommand.ExecuteAsync(null);
             File.Exists(p2dPath).ShouldBeTrue();
             vm.ActiveTab.IsDirty.ShouldBeFalse();
 
-            vm.OpenDocumentFromPath(p2dPath);
+            await vm.OpenCommand.ExecuteAsync(null);
             vm.Tabs.Count.ShouldBe(2);
             vm.CurrentDocument.Parameters.Count.ShouldBe(2);
 
-            string svgPath = Path.Combine(tempDir, "cam.svg");
-            vm.ExportToPath("svg", svgPath, IO.ExportPreset.CamOnly);
+            vm.AttachServices(new StubFileDialogService(svgPath, svgPath), AvaloniaThemeService.Instance, null);
+            await vm.ExportCommand.ExecuteAsync("svg|cam");
             File.Exists(svgPath).ShouldBeTrue();
 
-            vm.ImportSvgFromPath(svgPath);
+            await vm.ImportSvgCommand.ExecuteAsync(null);
             vm.Tabs.Count.ShouldBe(3);
 
-            // Switch back to starter bracket tab (which defines plate_w) and verify LineTool HUD sync
+            // HUD sync test on starter bracket tab
             vm.SelectTabCommand.Execute(vm.Tabs[0]);
             vm.ActiveToolId = "line";
             vm.ActiveTab.Tools.OnPointerDown(new ToolPointerEvent(Vec2.Zero, Vec2.Zero, ToolMouseButton.Left, ToolModifiers.None));
-            vm.SyncHudFromActiveTab();
-            vm.IsHudVisible.ShouldBeTrue();
-            vm.HudFields.Count.ShouldBe(2);
-            vm.CommitHudFieldText(0, "plate_w / 2");
+            vm.ToolHud.SyncHudFromActiveTab();
+            vm.ToolHud.IsHudVisible.ShouldBeTrue();
+            vm.ToolHud.HudFields.Count.ShouldBe(2);
+            vm.ToolHud.CommitHudFieldText(0, "plate_w / 2");
             vm.ActiveTab.ToolContext.Hud.Fields[0].HasError.ShouldBeFalse();
             int countBefore = vm.CurrentDocument.Constraints.Count;
-            vm.CommitHudEnterCommand.Execute(null);
+            vm.ToolHud.CommitHudEnterCommand.Execute(null);
             vm.CurrentDocument.Constraints.Count.ShouldBeGreaterThan(countBefore);
             vm.CurrentDocument.Constraints.Any(c => c.Expression == "plate_w / 2").ShouldBeTrue();
         }

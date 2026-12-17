@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             x:Class="ParaDraft.App.Controls.CadRibbonControl"
+             x:DataType="vm:MainWindowViewModel">
+  <Border Background="#1B1F27" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="8,5">
+    <StackPanel Spacing="4">
+      <WrapPanel Orientation="Horizontal">
+        <Button Content="Select" Command="{Binding SelectToolCommand}" CommandParameter="select" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Pt" Command="{Binding SelectToolCommand}" CommandParameter="point" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Line (L)" Command="{Binding SelectToolCommand}" CommandParameter="line" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Poly" Command="{Binding SelectToolCommand}" CommandParameter="polyline" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Rect (R)" Command="{Binding SelectToolCommand}" CommandParameter="rect2pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="C-Rect" Command="{Binding SelectToolCommand}" CommandParameter="crect" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Circle (C)" Command="{Binding SelectToolCommand}" CommandParameter="circle" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="3P-Cir" Command="{Binding SelectToolCommand}" CommandParameter="circle3pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Arc (A)" Command="{Binding SelectToolCommand}" CommandParameter="arc3pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="C-Arc" Command="{Binding SelectToolCommand}" CommandParameter="carc" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Slot" Command="{Binding SelectToolCommand}" CommandParameter="slot" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Poly-N" Command="{Binding SelectToolCommand}" CommandParameter="polygon" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+
+        <Border Width="1" Background="#2E3542" Margin="6,2" />
+        <Button Content="Trim (T)" Command="{Binding SelectToolCommand}" CommandParameter="trim" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Extend" Command="{Binding SelectToolCommand}" CommandParameter="extend" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Fillet (F)" Command="{Binding SelectToolCommand}" CommandParameter="fillet" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Chamfer" Command="{Binding SelectToolCommand}" CommandParameter="chamfer" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Offset (O)" Command="{Binding SelectToolCommand}" CommandParameter="offset" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Mirror" Command="{Binding SelectToolCommand}" CommandParameter="mirror" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Lin-Pat" Command="{Binding ToolHud.ToggleLinearPatternCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Cir-Pat" Command="{Binding ToolHud.ToggleCircularPatternCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+
+        <Border Width="1" Background="#2E3542" Margin="6,2" />
+        <ToggleButton Content="Const (X)" IsChecked="{Binding IsConstructionMode}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <ToggleButton Content="Weights" IsChecked="{Binding PrintLineweights}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Undo" Command="{Binding UndoCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Redo" Command="{Binding RedoCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Fit (Z)" Command="{Binding ZoomToFitCommand}" Padding="7,3" FontSize="11" />
+      </WrapPanel>
+
+      <WrapPanel Orientation="Horizontal">
+        <Button Content="Coinc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Coincident" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Coincident (2 points)" />
+        <Button Content="Fix" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Fix" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Fix Point(s)" />
+        <Button Content="PtOnLine" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnLine" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Point on Line (1 pt + 1 line)" />
+        <Button Content="PtOnArc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnCircle" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Point on Circle/Arc (1 pt + 1 curve)" />
+        <Button Content="H" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Horizontal" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Horizontal (1 line or 2 pts)" />
+        <Button Content="V" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Vertical" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Vertical (1 line or 2 pts)" />
+        <Button Content="Par" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Parallel" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Parallel (2 lines)" />
+        <Button Content="Perp" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Perpendicular" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Perpendicular (2 lines)" />
+        <Button Content="Tan" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Tangent" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Tangent (line+circle or 2 circles)" />
+        <Button Content="Conc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Concentric" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Concentric (2 circles/arcs)" />
+        <Button Content="Eq" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Equal" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Equal (2 lines or 2 circles)" />
+        <Button Content="Mid" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Midpoint" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Midpoint (1 pt + 1 line)" />
+        <Button Content="Sym" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Symmetric" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Symmetric (2 pts + axis line)" />
+
+        <Border Width="1" Background="#2E3542" Margin="6,2" />
+        <Button Content="Dim (D)" Command="{Binding SelectToolCommand}" CommandParameter="dimension" Padding="6,3" Margin="0,0,3,0" FontSize="11" Foreground="#38BDF8" />
+        <Button Content="Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Distance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="H-Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="HorizontalDistance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="V-Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="VerticalDistance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Angle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Angle" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Rad" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Radius" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Diam" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Diameter" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+
+        <Border Width="1" Background="#2E3542" Margin="6,2" />
+        <Button Content="Text" Command="{Binding SelectToolCommand}" CommandParameter="textnote" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Leader" Command="{Binding SelectToolCommand}" CommandParameter="leader" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="C-Mark" Command="{Binding AnnotationsInspector.AddCenterMarkCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="C-Line" Command="{Binding AnnotationsInspector.AddCenterLineCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="Hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Button Content="+Sheet" Command="{Binding SheetsPanel.AddSheetCommand}" Padding="6,3" FontSize="11" />
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</UserControl>
