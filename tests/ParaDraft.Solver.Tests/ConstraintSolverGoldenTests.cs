@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using ParaDraft.Core;
-using ParaDraft.Solver;
 using Shouldly;
 using Xunit;
 using Xunit.Abstractions;

@@ -300,7 +300,7 @@ public partial class MainWindow : Window
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("DXF Files") { Patterns = ["*.dxf"] }]
         });
-        string? path = files.FirstOrDefault()?.TryGetLocalPath();
+        string? path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
         if (!string.IsNullOrWhiteSpace(path))
         {
             vm.ImportDxfFromPath(path);
@@ -316,7 +316,7 @@ public partial class MainWindow : Window
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("SVG Files") { Patterns = ["*.svg"] }]
         });
-        string? path = files.FirstOrDefault()?.TryGetLocalPath();
+        string? path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
         if (!string.IsNullOrWhiteSpace(path))
         {
             vm.ImportSvgFromPath(path);
@@ -332,7 +332,7 @@ public partial class MainWindow : Window
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("Image Files") { Patterns = ["*.png", "*.jpg", "*.jpeg"] }]
         });
-        string? path = files.FirstOrDefault()?.TryGetLocalPath();
+        string? path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
         if (!string.IsNullOrWhiteSpace(path))
         {
             vm.ImportReferenceImageFromPath(path);

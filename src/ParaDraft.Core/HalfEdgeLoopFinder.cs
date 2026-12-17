@@ -500,7 +500,7 @@ public static class HalfEdgeLoopFinder
         _ => BoundingBox2D.Empty
     };
 
-    private static IReadOnlyList<ClosedProfileLoop> ClassifyHoles(List<ClosedProfileLoop> loops)
+    private static List<ClosedProfileLoop> ClassifyHoles(List<ClosedProfileLoop> loops)
     {
         if (loops.Count <= 1)
         {

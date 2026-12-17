@@ -7,7 +7,6 @@ using ACadSharp.Types.Units;
 using ParaDraft.Cli;
 using ParaDraft.Core;
 using ParaDraft.Document;
-using ParaDraft.IO;
 using Shouldly;
 using SkiaSharp;
 using Xunit;

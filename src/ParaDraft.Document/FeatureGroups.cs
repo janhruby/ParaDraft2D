@@ -15,7 +15,7 @@ public sealed class MirrorGroup : FeatureGroup
 public sealed class LinearPatternGroup : FeatureGroup
 {
     public double DirectionX { get; set; } = 1.0;
-    public double DirectionY { get; set; } = 0.0;
+    public double DirectionY { get; set; }
     public int Count { get; set; } = 2;
     public string SpacingExpr { get; set; } = "10 mm";
 }

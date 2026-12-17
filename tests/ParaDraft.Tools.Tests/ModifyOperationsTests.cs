@@ -1,6 +1,5 @@
 using ParaDraft.Core;
 using ParaDraft.Document;
-using ParaDraft.Solver;
 using ParaDraft.Tools.Modify;
 using Shouldly;
 using Xunit;

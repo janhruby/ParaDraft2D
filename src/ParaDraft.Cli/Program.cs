@@ -14,6 +14,8 @@ public static class Program
 
 public static class CliApplication
 {
+    private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
+
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
         if (args.Length == 0)
@@ -61,7 +63,7 @@ public static class CliApplication
             conflictingIds = res.ConflictingConstraintIds
         };
 
-        stdout.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        stdout.WriteLine(JsonSerializer.Serialize(report, IndentedJsonOptions));
         return res.ConflictingConstraintIds.Count == 0 && res.Status != SolveStatus.Diverged ? 0 : 1;
     }
 

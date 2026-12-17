@@ -43,14 +43,14 @@ public sealed class SkiaRenderOverlay(
         canvas.DrawCircle((float)sc.X, (float)sc.Y, sr, paint);
     }
 
-    public void DrawPreviewArc(Vec2 center, double radius, Vec2 start, Vec2 end, bool isCcw, bool isConstruction = false)
+    public void DrawPreviewArc(Vec2 center, double radius, Vec2 start, Vec2 endPoint, bool isCcw, bool isConstruction = false)
     {
         Vec2 sc = camera.WorldToScreen(center, width, height);
         float sr = (float)(radius * camera.ZoomPxPerMm);
         if (sr <= 0.1f) return;
 
         double startAng = (start - center).Angle();
-        double endAng = (end - center).Angle();
+        double endAng = (endPoint - center).Angle();
         double sweepWorld = Geometry2D.GetArcSweepRadians(startAng, endAng, isCcw);
         if (sweepWorld <= Tolerances.AngleEps) return;
 

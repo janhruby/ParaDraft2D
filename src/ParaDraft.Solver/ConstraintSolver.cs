@@ -12,7 +12,7 @@ public sealed class ConstraintSolver : IConstraintSolver
         ArgumentNullException.ThrowIfNull(system);
         ArgumentNullException.ThrowIfNull(options);
 
-        var compiled = CompileSystem(system, options);
+        var compiled = CompileSystem(system);
 
         // Evaluate 0-variable equations (all operands fixed)
         var zeroVarConflicting = new HashSet<Guid>();
@@ -259,7 +259,7 @@ public sealed class ConstraintSolver : IConstraintSolver
     internal static (double[] Residuals, double[,] Jacobian, double[] InitialX) EvaluateSystemJacobian(
         SolverSystem system)
     {
-        var compiled = CompileSystem(system, new SolveOptions(ComputeDiagnostics: false));
+        var compiled = CompileSystem(system);
         var allEqs = new List<ResidualEquation>(compiled.ZeroVarEquations.Count + compiled.VariableEquations.Count);
         allEqs.AddRange(compiled.ZeroVarEquations);
         allEqs.AddRange(compiled.VariableEquations);
@@ -593,8 +593,8 @@ public sealed class ConstraintSolver : IConstraintSolver
 
     private static Dictionary<Guid, double> ComputeDrivenDimensions(
         SolverSystem system,
-        IReadOnlyDictionary<Guid, (double X, double Y)> points,
-        IReadOnlyDictionary<Guid, double> radii)
+        Dictionary<Guid, (double X, double Y)> points,
+        Dictionary<Guid, double> radii)
     {
         var linesById = system.Lines.ToDictionary(l => l.Id);
         var driven = new Dictionary<Guid, double>();
@@ -702,7 +702,7 @@ public sealed class ConstraintSolver : IConstraintSolver
         public required List<Guid> CollapsedRedundantIds { get; init; }
     }
 
-    private static CompiledSystem CompileSystem(SolverSystem system, SolveOptions options)
+    private static CompiledSystem CompileSystem(SolverSystem system)
     {
         int ptCount = system.Points.Count;
         var pointIndexById = new Dictionary<Guid, int>(ptCount);

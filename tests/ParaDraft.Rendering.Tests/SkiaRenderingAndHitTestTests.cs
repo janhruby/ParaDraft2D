@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using ParaDraft.Core;
 using ParaDraft.Document;
-using ParaDraft.Rendering;
 using ParaDraft.Solver;
 using Shouldly;
 using SkiaSharp;

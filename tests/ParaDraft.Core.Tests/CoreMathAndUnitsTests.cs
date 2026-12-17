@@ -1,4 +1,3 @@
-using ParaDraft.Core;
 using Shouldly;
 using Xunit;
 
