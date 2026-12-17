@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ParaDraft.Core;
 using ParaDraft.Document;
 using ParaDraft.Solver;
@@ -10,6 +11,7 @@ namespace ParaDraft.Rendering;
 /// </summary>
 public static class SkiaViewportRenderer
 {
+    private static readonly ConcurrentDictionary<string, SKImage?> ImageCache = new(StringComparer.Ordinal);
     public static void Render(
         SKCanvas canvas,
         float width,
@@ -42,14 +44,14 @@ public static class SkiaViewportRenderer
             DrawAdaptiveGrid(canvas, width, height, camera, document.Grid, theme);
         }
 
+        var layersById = document.Layers.ToDictionary(l => l.Id);
         if (!options.IsCamView)
         {
             DrawOriginAxes(canvas, width, height, camera, theme);
             DrawPaperSheets(canvas, width, height, document, camera, theme);
+            DrawReferenceImages(canvas, width, height, document, camera, layersById);
             DrawHatchRegions(canvas, width, height, document, camera, theme);
         }
-
-        var layersById = document.Layers.ToDictionary(l => l.Id);
         DrawEntities(canvas, width, height, document, solveResult, camera, options, layersById);
 
         if (!options.IsCamView)
@@ -832,5 +834,80 @@ public static class SkiaViewportRenderer
         }
         SketchEntity? first = doc.GetEntity(c.EntityIds[0]);
         return first is not null ? GetEntityAnchor(doc, first) : Vec2.Zero;
+    }
+
+    private static void DrawReferenceImages(
+        SKCanvas canvas,
+        float width,
+        float height,
+        CadDocument doc,
+        CameraState camera,
+        Dictionary<Guid, Layer> layersById)
+    {
+        foreach (ReferenceImage img in doc.ReferenceImages)
+        {
+            if (layersById.TryGetValue(img.LayerId, out Layer? layer) && !layer.IsVisible)
+            {
+                continue;
+            }
+
+            SKImage? skImg = GetCachedImage(img);
+            if (skImg is null) continue;
+
+            Vec2 topLeft = camera.WorldToScreen(new Vec2(img.OriginX, img.OriginY + img.HeightMm), width, height);
+            Vec2 bottomRight = camera.WorldToScreen(new Vec2(img.OriginX + img.WidthMm, img.OriginY), width, height);
+            var dest = new SKRect((float)topLeft.X, (float)topLeft.Y, (float)bottomRight.X, (float)bottomRight.Y);
+
+            canvas.Save();
+            if (Math.Abs(img.RotationDeg) > 1e-6)
+            {
+                canvas.RotateDegrees(-(float)img.RotationDeg, dest.MidX, dest.MidY);
+            }
+
+            using var paint = new SKPaint
+            {
+                IsAntialias = true,
+                Color = new SKColor(255, 255, 255, (byte)Math.Clamp(img.Opacity * 255.0, 0, 255))
+            };
+            canvas.DrawImage(skImg, dest, paint);
+            canvas.Restore();
+        }
+    }
+
+    private static SKImage? GetCachedImage(ReferenceImage img)
+    {
+        if (!string.IsNullOrEmpty(img.EmbeddedBase64))
+        {
+            string key = $"{img.Id}:{img.EmbeddedBase64.Length}:{img.EmbeddedBase64.GetHashCode()}";
+            return ImageCache.GetOrAdd(key, _ =>
+            {
+                try
+                {
+                    byte[] bytes = Convert.FromBase64String(img.EmbeddedBase64);
+                    return SKImage.FromEncodedData(bytes);
+                }
+                catch
+                {
+                    return null;
+                }
+            });
+        }
+
+        if (!string.IsNullOrEmpty(img.FilePath) && File.Exists(img.FilePath))
+        {
+            return ImageCache.GetOrAdd($"file:{img.Id}:{img.FilePath}", _ =>
+            {
+                try
+                {
+                    return SKImage.FromEncodedData(img.FilePath);
+                }
+                catch
+                {
+                    return null;
+                }
+            });
+        }
+
+        return null;
     }
 }

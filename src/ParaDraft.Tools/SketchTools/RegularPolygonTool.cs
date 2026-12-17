@@ -16,7 +16,11 @@ public sealed class RegularPolygonTool : ITool
     public string Id => "polygon";
     public string DisplayName => "Regular Polygon";
 
-    public void OnActivate(ToolContext ctx) => Reset(ctx);
+    public void OnActivate(ToolContext ctx)
+    {
+        Sides = Math.Clamp(ctx.Options.PolygonSides, 3, 64);
+        Reset(ctx);
+    }
     public void OnDeactivate(ToolContext ctx) => Reset(ctx);
 
     public void OnPointerDown(ToolPointerEvent e, ToolContext ctx)
@@ -101,7 +105,8 @@ public sealed class RegularPolygonTool : ITool
 
     private void CommitPolygon(ToolContext ctx, double dist, double baseAngle)
     {
-        int n = Math.Max(3, Sides);
+        int n = Math.Clamp(ctx.Options.PolygonSides, 3, 64);
+        Sides = n;
         double vertexRadius = Circumscribed ? dist / Math.Cos(Math.PI / n) : dist;
 
         var cp = new PointEntity { LayerId = ctx.ActiveLayerId, X = _center.X, Y = _center.Y };

@@ -192,9 +192,16 @@ public sealed class SkiaRenderOverlay(
 
     public void DrawHudBadge(Vec2 worldPos, string text, bool isFocused)
     {
+        bool hasError = text.StartsWith('!');
+        string display = hasError ? text[1..] : text;
+        if (isFocused)
+        {
+            display += "|";
+        }
+
         Vec2 s = camera.WorldToScreen(worldPos, width, height);
         using var font = new SKFont { Size = 12.5f };
-        float textWidth = font.MeasureText(text);
+        float textWidth = font.MeasureText(display);
         const float padX = 7f;
         const float boxH = 22f;
 
@@ -212,14 +219,18 @@ public sealed class SkiaRenderOverlay(
 
         using var borderPaint = new SKPaint
         {
-            Color = isFocused ? theme.Selected : theme.SheetBorder,
-            StrokeWidth = isFocused ? 1.8f : 1.0f,
+            Color = hasError ? theme.Conflicting : (isFocused ? theme.Selected : theme.SheetBorder),
+            StrokeWidth = (isFocused || hasError) ? 1.8f : 1.0f,
             Style = SKPaintStyle.Stroke,
             IsAntialias = true
         };
         canvas.DrawRoundRect(rect, 4f, 4f, borderPaint);
 
-        using var textPaint = new SKPaint { Color = theme.BadgeText, IsAntialias = true };
-        canvas.DrawText(text, bx + padX, by + 15.5f, SKTextAlign.Left, font, textPaint);
+        using var textPaint = new SKPaint
+        {
+            Color = hasError ? theme.Conflicting : theme.BadgeText,
+            IsAntialias = true
+        };
+        canvas.DrawText(display, bx + padX, by + 15.5f, SKTextAlign.Left, font, textPaint);
     }
 }

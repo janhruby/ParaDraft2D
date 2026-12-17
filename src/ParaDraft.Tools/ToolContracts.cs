@@ -1,5 +1,6 @@
 using ParaDraft.Core;
 using ParaDraft.Document;
+using ParaDraft.Tools.Modify;
 
 namespace ParaDraft.Tools;
 
@@ -53,11 +54,34 @@ public sealed class ToolContext
     public Guid? HoveredEntityId { get; set; }
     public SnapEngine SnapEngine { get; } = new();
     public InlineHudState Hud { get; } = new();
+    public ToolOptions Options { get; } = new();
     public Action? RequestInvalidate { get; set; }
     public Action? NotifyDocumentMutated { get; set; }
+    public Action<string>? NotifyStatus { get; set; }
 
     public void Invalidate() => RequestInvalidate?.Invoke();
     public void DocumentMutated() => NotifyDocumentMutated?.Invoke();
+    public void ReportStatus(string message) => NotifyStatus?.Invoke(message);
+}
+
+public sealed class ToolOptions
+{
+    public string FilletRadiusExpr { get; set; } = "5 mm";
+    public ChamferMode ChamferMode { get; set; } = ChamferMode.Equal;
+    public string ChamferDistance1Expr { get; set; } = "5 mm";
+    public string ChamferDistance2OrAngleExpr { get; set; } = "5 mm";
+    public string OffsetDistanceExpr { get; set; } = "5 mm";
+    public bool AutoDimensionKind { get; set; } = true;
+    public ConstraintKind DimensionKindOverride { get; set; } = ConstraintKind.Distance;
+    public bool DimensionIsDriving { get; set; } = true;
+    public string DimensionExpression { get; set; } = string.Empty;
+    public string AnnotationText { get; set; } = "Note";
+    public double AnnotationFontSizeMm { get; set; } = 3.5;
+    public bool AnnotationHasBorder { get; set; }
+    public bool AnnotationUseDot { get; set; }
+    public int PolygonSides { get; set; } = 6;
+    public Guid? CalibrateImageId { get; set; }
+    public string CalibrateDistanceExpr { get; set; } = "50 mm";
 }
 
 public interface ITool

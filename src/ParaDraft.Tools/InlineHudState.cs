@@ -24,6 +24,10 @@ public sealed class HudField
 
     public string FormatBadge(DisplayUnit unit)
     {
+        if (HasError)
+        {
+            return $"!{Name}: {RawText}";
+        }
         if (IsLocked)
         {
             return $"{Name}: {RawText}";
@@ -71,6 +75,30 @@ public sealed class InlineHudState
             f.HasError = false;
         }
         ActiveIndex = 0;
+    }
+
+    public void SelectField(int index)
+    {
+        if (index >= 0 && index < _fields.Count)
+        {
+            ActiveIndex = index;
+        }
+    }
+
+    public void SetFieldText(int index, string text, CadDocument document)
+    {
+        if (index < 0 || index >= _fields.Count) return;
+        ActiveIndex = index;
+        HudField field = _fields[index];
+        field.RawText = text;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            field.IsLocked = false;
+            field.HasError = false;
+            return;
+        }
+        field.IsLocked = true;
+        EvaluateField(field, document);
     }
 
     public bool HandleKey(ToolKeyEvent keyEvent, CadDocument document, out bool commitRequested)

@@ -182,51 +182,8 @@ public sealed class SelectTool : ITool
         }
     }
 
-    private static Guid? HitTest(Vec2 worldPos, ToolContext ctx)
-    {
-        double hitRadius = ctx.Camera.ScreenLengthToWorld(Tolerances.HitRadiusPx);
-        Guid? bestPoint = null;
-        double bestPointDist = hitRadius;
-        Guid? bestCurve = null;
-        double bestCurveDist = hitRadius;
-
-        foreach (SketchEntity entity in ctx.Document.Entities)
-        {
-            if (ctx.Document.GetLayer(entity.LayerId) is { IsVisible: false }) continue;
-            if (entity is PointEntity pt)
-            {
-                double d = worldPos.DistanceTo(new Vec2(pt.X, pt.Y));
-                if (d <= bestPointDist)
-                {
-                    bestPointDist = d;
-                    bestPoint = pt.Id;
-                }
-            }
-            else
-            {
-                double d = DistanceToEntity(ctx.Document, entity, worldPos);
-                if (d <= bestCurveDist)
-                {
-                    bestCurveDist = d;
-                    bestCurve = entity.Id;
-                }
-            }
-        }
-        return bestPoint ?? bestCurve;
-    }
-
-    private static double DistanceToEntity(CadDocument doc, SketchEntity entity, Vec2 p) => entity switch
-    {
-        LineEntity l when doc.GetPoint(l.StartPointId) is { } a && doc.GetPoint(l.EndPointId) is { } b =>
-            Geometry2D.DistancePointToSegment(p, new Vec2(a.X, a.Y), new Vec2(b.X, b.Y)),
-        CircleEntity c when doc.GetPoint(c.CenterPointId) is { } cp =>
-            Geometry2D.DistancePointToCircle(p, new Vec2(cp.X, cp.Y), c.Radius),
-        ArcEntity a when doc.GetPoint(a.CenterPointId) is { } cp &&
-                         doc.GetPoint(a.StartPointId) is { } sp &&
-                         doc.GetPoint(a.EndPointId) is { } ep =>
-            Geometry2D.DistancePointToArc(p, new Vec2(cp.X, cp.Y), a.Radius, new Vec2(sp.X, sp.Y), new Vec2(ep.X, ep.Y), a.IsCounterClockwise),
-        _ => double.MaxValue
-    };
+    private static Guid? HitTest(Vec2 worldPos, ToolContext ctx) =>
+        EntityHitTester.HitTestAll(worldPos, ctx);
 
     private static bool IsCompletelyInside(CadDocument doc, SketchEntity entity, BoundingBox2D box) => entity switch
     {
