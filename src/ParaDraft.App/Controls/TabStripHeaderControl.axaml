@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
              x:Class="ParaDraft.App.Controls.TabStripHeaderControl"
              x:DataType="vm:MainWindowViewModel">
   <Border Background="#161920" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="8,4">
@@ -24,7 +25,8 @@
                   <Button Content="×"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
                           CommandParameter="{Binding}"
-                          Background="Transparent" BorderThickness="0" Padding="5,2" FontSize="11" Foreground="#94A3B8" />
+                          Background="Transparent" BorderThickness="0" Padding="5,2" FontSize="11" Foreground="#94A3B8"
+                          ToolTip.Tip="Close Drawing Tab" />
                 </StackPanel>
               </Border>
             </DataTemplate>
@@ -34,9 +36,13 @@
       </StackPanel>
 
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-        <ToggleButton Content="Design" IsChecked="{Binding !IsCamView}" Command="{Binding SetDesignViewCommand}" Padding="10,4" FontSize="11.5" />
-        <ToggleButton Content="CAM" IsChecked="{Binding IsCamView}" Command="{Binding SetCamViewCommand}" Padding="10,4" FontSize="11.5" />
-        <Button Content="Export ▾" Padding="10,4" FontSize="11.5">
+        <ctrl:CadToolToggleButton ToolKey="view_design" DisplayMode="Compact" IsChecked="{Binding !IsCamView}" Command="{Binding SetDesignViewCommand}" />
+        <ctrl:CadToolToggleButton ToolKey="view_cam" DisplayMode="Compact" IsChecked="{Binding IsCamView}" Command="{Binding SetCamViewCommand}" />
+        <Button Padding="8,4" Classes="cad-tool compact" ToolTip.Tip="Export the active drawing to DXF, SVG, or vector PDF">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <ctrl:CadIcon IconKey="export" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Export ▾" FontSize="11" VerticalAlignment="Center" />
+          </StackPanel>
           <Button.Flyout>
             <MenuFlyout>
               <MenuItem Header="Export DXF (CAM Only)..." Command="{Binding ExportCommand}" CommandParameter="dxf|cam" />
@@ -51,8 +57,8 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <Button Content="Theme" Command="{Binding ToggleThemeCommand}" Padding="10,4" FontSize="11.5" />
-        <Button Content="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" Padding="10,4" FontSize="11.5" />
+        <ctrl:CadToolButton ToolKey="theme" DisplayMode="Compact" Command="{Binding ToggleThemeCommand}" />
+        <ctrl:CadToolButton ToolKey="command_palette" DisplayMode="Compact" Command="{Binding ToggleCommandPaletteCommand}" />
       </StackPanel>
     </Grid>
   </Border>

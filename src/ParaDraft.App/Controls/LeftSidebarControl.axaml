@@ -123,9 +123,13 @@
                     <StackPanel Spacing="3">
                       <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Calib"
-                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ReferenceImagesPanel.StartCalibrateImageCommand}"
-                                CommandParameter="{Binding}" Padding="5,2" FontSize="10" Margin="0,0,2,0" />
+                        <ctrl:CadToolButton Grid.Column="1"
+                                            ToolKey="calibrate_image"
+                                            DisplayMode="Compact"
+                                            ActiveToolId="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ActiveToolId}"
+                                            Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ReferenceImagesPanel.StartCalibrateImageCommand}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,4,0" />
                         <Button Grid.Column="2" Content="×"
                                 Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ReferenceImagesPanel.DeleteReferenceImageCommand}"
                                 CommandParameter="{Binding}" Padding="5,2" FontSize="10" Foreground="#F87171" />

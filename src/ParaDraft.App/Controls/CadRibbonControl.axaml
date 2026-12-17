@@ -1,73 +1,76 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
              x:Class="ParaDraft.App.Controls.CadRibbonControl"
              x:DataType="vm:MainWindowViewModel">
   <Border Background="#1B1F27" BorderBrush="#272D38" BorderThickness="0,0,0,1" Padding="8,5">
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="3">
+      <!-- Row 1: Sketch, Modify, Pattern & Workspace Tools -->
       <WrapPanel Orientation="Horizontal">
-        <Button Content="Select" Command="{Binding SelectToolCommand}" CommandParameter="select" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Pt" Command="{Binding SelectToolCommand}" CommandParameter="point" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Line (L)" Command="{Binding SelectToolCommand}" CommandParameter="line" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Poly" Command="{Binding SelectToolCommand}" CommandParameter="polyline" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Rect (R)" Command="{Binding SelectToolCommand}" CommandParameter="rect2pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="C-Rect" Command="{Binding SelectToolCommand}" CommandParameter="crect" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Circle (C)" Command="{Binding SelectToolCommand}" CommandParameter="circle" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="3P-Cir" Command="{Binding SelectToolCommand}" CommandParameter="circle3pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Arc (A)" Command="{Binding SelectToolCommand}" CommandParameter="arc3pt" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="C-Arc" Command="{Binding SelectToolCommand}" CommandParameter="carc" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Slot" Command="{Binding SelectToolCommand}" CommandParameter="slot" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Poly-N" Command="{Binding SelectToolCommand}" CommandParameter="polygon" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <ctrl:CadToolButton ToolKey="select" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="select" />
+        <ctrl:CadToolButton ToolKey="point" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="point" />
+        <ctrl:CadToolButton ToolKey="line" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="line" />
+        <ctrl:CadToolButton ToolKey="polyline" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="polyline" />
+        <ctrl:CadToolButton ToolKey="rect2pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="rect2pt" />
+        <ctrl:CadToolButton ToolKey="rectcenter" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="rectcenter" />
+        <ctrl:CadToolButton ToolKey="circle" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="circle" />
+        <ctrl:CadToolButton ToolKey="circle3pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="circle3pt" />
+        <ctrl:CadToolButton ToolKey="arc3pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="arc3pt" />
+        <ctrl:CadToolButton ToolKey="arccse" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="arccse" />
+        <ctrl:CadToolButton ToolKey="slot" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="slot" />
+        <ctrl:CadToolButton ToolKey="polygon" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="polygon" />
 
-        <Border Width="1" Background="#2E3542" Margin="6,2" />
-        <Button Content="Trim (T)" Command="{Binding SelectToolCommand}" CommandParameter="trim" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Extend" Command="{Binding SelectToolCommand}" CommandParameter="extend" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Fillet (F)" Command="{Binding SelectToolCommand}" CommandParameter="fillet" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Chamfer" Command="{Binding SelectToolCommand}" CommandParameter="chamfer" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Offset (O)" Command="{Binding SelectToolCommand}" CommandParameter="offset" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Mirror" Command="{Binding SelectToolCommand}" CommandParameter="mirror" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Lin-Pat" Command="{Binding ToolHud.ToggleLinearPatternCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Cir-Pat" Command="{Binding ToolHud.ToggleCircularPatternCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
+        <Border Width="1" Background="#2E3542" Margin="6,3" />
+        <ctrl:CadToolButton ToolKey="trim" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="trim" />
+        <ctrl:CadToolButton ToolKey="extend" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="extend" />
+        <ctrl:CadToolButton ToolKey="fillet" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="fillet" />
+        <ctrl:CadToolButton ToolKey="chamfer" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="chamfer" />
+        <ctrl:CadToolButton ToolKey="offset" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="offset" />
+        <ctrl:CadToolButton ToolKey="mirror" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="mirror" />
+        <ctrl:CadToolButton ToolKey="linear_pattern" IsHighlighted="{Binding ToolHud.IsLinearPatternOpen}" Command="{Binding ToolHud.ToggleLinearPatternCommand}" />
+        <ctrl:CadToolButton ToolKey="circular_pattern" IsHighlighted="{Binding ToolHud.IsCircularPatternOpen}" Command="{Binding ToolHud.ToggleCircularPatternCommand}" />
 
-        <Border Width="1" Background="#2E3542" Margin="6,2" />
-        <ToggleButton Content="Const (X)" IsChecked="{Binding IsConstructionMode}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <ToggleButton Content="Weights" IsChecked="{Binding PrintLineweights}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Undo" Command="{Binding UndoCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Redo" Command="{Binding RedoCommand}" Padding="7,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Fit (Z)" Command="{Binding ZoomToFitCommand}" Padding="7,3" FontSize="11" />
+        <Border Width="1" Background="#2E3542" Margin="6,3" />
+        <ctrl:CadToolToggleButton ToolKey="construction" IsChecked="{Binding IsConstructionMode}" />
+        <ctrl:CadToolToggleButton ToolKey="lineweights" IsChecked="{Binding PrintLineweights}" />
+        <ctrl:CadToolButton ToolKey="undo" Command="{Binding UndoCommand}" />
+        <ctrl:CadToolButton ToolKey="redo" Command="{Binding RedoCommand}" />
+        <ctrl:CadToolButton ToolKey="zoom_fit" Command="{Binding ZoomToFitCommand}" />
       </WrapPanel>
 
+      <!-- Row 2: Constraints, Dimensions, Annotations & Sheets -->
       <WrapPanel Orientation="Horizontal">
-        <Button Content="Coinc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Coincident" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Coincident (2 points)" />
-        <Button Content="Fix" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Fix" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Fix Point(s)" />
-        <Button Content="PtOnLine" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnLine" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Point on Line (1 pt + 1 line)" />
-        <Button Content="PtOnArc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnCircle" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Point on Circle/Arc (1 pt + 1 curve)" />
-        <Button Content="H" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Horizontal" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Horizontal (1 line or 2 pts)" />
-        <Button Content="V" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Vertical" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Vertical (1 line or 2 pts)" />
-        <Button Content="Par" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Parallel" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Parallel (2 lines)" />
-        <Button Content="Perp" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Perpendicular" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Perpendicular (2 lines)" />
-        <Button Content="Tan" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Tangent" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Tangent (line+circle or 2 circles)" />
-        <Button Content="Conc" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Concentric" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Concentric (2 circles/arcs)" />
-        <Button Content="Eq" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Equal" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Equal (2 lines or 2 circles)" />
-        <Button Content="Mid" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Midpoint" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Midpoint (1 pt + 1 line)" />
-        <Button Content="Sym" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Symmetric" Padding="6,3" Margin="0,0,3,0" FontSize="11" ToolTip.Tip="Symmetric (2 pts + axis line)" />
+        <ctrl:CadToolButton ToolKey="Coincident" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Coincident" />
+        <ctrl:CadToolButton ToolKey="Fix" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Fix" />
+        <ctrl:CadToolButton ToolKey="PointOnLine" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnLine" />
+        <ctrl:CadToolButton ToolKey="PointOnCircle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnCircle" />
+        <ctrl:CadToolButton ToolKey="Horizontal" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Horizontal" />
+        <ctrl:CadToolButton ToolKey="Vertical" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Vertical" />
+        <ctrl:CadToolButton ToolKey="Parallel" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Parallel" />
+        <ctrl:CadToolButton ToolKey="Perpendicular" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Perpendicular" />
+        <ctrl:CadToolButton ToolKey="Tangent" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Tangent" />
+        <ctrl:CadToolButton ToolKey="Concentric" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Concentric" />
+        <ctrl:CadToolButton ToolKey="Equal" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Equal" />
+        <ctrl:CadToolButton ToolKey="Midpoint" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Midpoint" />
+        <ctrl:CadToolButton ToolKey="Symmetric" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Symmetric" />
 
-        <Border Width="1" Background="#2E3542" Margin="6,2" />
-        <Button Content="Dim (D)" Command="{Binding SelectToolCommand}" CommandParameter="dimension" Padding="6,3" Margin="0,0,3,0" FontSize="11" Foreground="#38BDF8" />
-        <Button Content="Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Distance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="H-Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="HorizontalDistance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="V-Dist" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="VerticalDistance" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Angle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Angle" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Rad" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Radius" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Diam" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Diameter" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
+        <Border Width="1" Background="#2E3542" Margin="6,3" />
+        <ctrl:CadToolButton ToolKey="dimension" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="dimension" />
+        <ctrl:CadToolButton ToolKey="Distance" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Distance" />
+        <ctrl:CadToolButton ToolKey="HorizontalDistance" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="HorizontalDistance" />
+        <ctrl:CadToolButton ToolKey="VerticalDistance" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="VerticalDistance" />
+        <ctrl:CadToolButton ToolKey="Angle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Angle" />
+        <ctrl:CadToolButton ToolKey="Radius" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Radius" />
+        <ctrl:CadToolButton ToolKey="Diameter" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Diameter" />
 
-        <Border Width="1" Background="#2E3542" Margin="6,2" />
-        <Button Content="Text" Command="{Binding SelectToolCommand}" CommandParameter="textnote" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Leader" Command="{Binding SelectToolCommand}" CommandParameter="leader" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="C-Mark" Command="{Binding AnnotationsInspector.AddCenterMarkCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="C-Line" Command="{Binding AnnotationsInspector.AddCenterLineCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="Hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" Padding="6,3" Margin="0,0,3,0" FontSize="11" />
-        <Button Content="+Sheet" Command="{Binding SheetsPanel.AddSheetCommand}" Padding="6,3" FontSize="11" />
+        <Border Width="1" Background="#2E3542" Margin="6,3" />
+        <ctrl:CadToolButton ToolKey="textnote" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="textnote" />
+        <ctrl:CadToolButton ToolKey="leader" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="leader" />
+        <ctrl:CadToolButton ToolKey="center_mark" Command="{Binding AnnotationsInspector.AddCenterMarkCommand}" />
+        <ctrl:CadToolButton ToolKey="center_line" Command="{Binding AnnotationsInspector.AddCenterLineCommand}" />
+        <ctrl:CadToolButton ToolKey="hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" />
+        <ctrl:CadToolButton ToolKey="add_sheet" Command="{Binding SheetsPanel.AddSheetCommand}" />
       </WrapPanel>
     </StackPanel>
   </Border>

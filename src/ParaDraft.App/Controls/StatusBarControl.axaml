@@ -10,14 +10,17 @@
 
   <Border Background="#161920" BorderBrush="#272D38" BorderThickness="0,1,0,0" Padding="10,4">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
-      <Button Command="{Binding HighlightDofIssuesCommand}" Background="Transparent" Padding="4,2">
+      <Button Command="{Binding HighlightDofIssuesCommand}" Background="Transparent" Padding="4,2"
+              ToolTip.Tip="Sketch degrees-of-freedom solver status. Click to isolate conflicting or under-constrained geometry.">
         <TextBlock Text="{Binding DofStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding DofStatusColor, Converter={StaticResource HexBrush}}" />
       </Button>
       <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" />
       <TextBlock Grid.Column="2" Text="{Binding CursorXText}" FontSize="11.5" Foreground="#CBD5E1" Margin="8,0" VerticalAlignment="Center" />
       <TextBlock Grid.Column="3" Text="{Binding CursorYText}" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,10,0" VerticalAlignment="Center" />
-      <ComboBox Grid.Column="4" ItemsSource="{Binding AllUnits}" SelectedItem="{Binding SelectedUnit}" FontSize="11" Margin="0,0,8,0" />
-      <CheckBox Grid.Column="5" IsChecked="{Binding SnapEnabled}" Content="Snap" FontSize="11.5" />
+      <ComboBox Grid.Column="4" ItemsSource="{Binding AllUnits}" SelectedItem="{Binding SelectedUnit}" FontSize="11" Margin="0,0,8,0"
+                ToolTip.Tip="Active document display and input units" />
+      <CheckBox Grid.Column="5" IsChecked="{Binding SnapEnabled}" Content="Snap" FontSize="11.5"
+                ToolTip.Tip="Toggle endpoint, midpoint, center, quadrant, intersection, and grid snapping" />
     </Grid>
   </Border>
 </UserControl>

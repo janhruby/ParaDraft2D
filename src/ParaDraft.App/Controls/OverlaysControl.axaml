@@ -39,18 +39,18 @@
             HorizontalAlignment="Center" VerticalAlignment="Center"
             Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
             CornerRadius="10" Padding="12">
-      <StackPanel Spacing="5" Width="210">
-        <TextBlock Text="Quick Sketch Menu (S)" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" />
-        <Button Content="Line (L)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="line" HorizontalAlignment="Stretch" />
-        <Button Content="Rectangle (R)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="rect2pt" HorizontalAlignment="Stretch" />
-        <Button Content="Circle (C)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="circle" HorizontalAlignment="Stretch" />
-        <Button Content="3-Pt Arc (A)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="arc3pt" HorizontalAlignment="Stretch" />
-        <Button Content="Slot" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="slot" HorizontalAlignment="Stretch" />
-        <Button Content="Dimension (D)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="dimension" HorizontalAlignment="Stretch" />
-        <Button Content="Trim (T)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="trim" HorizontalAlignment="Stretch" />
-        <Button Content="Fillet (F)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="fillet" HorizontalAlignment="Stretch" />
-        <Button Content="Offset (O)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="offset" HorizontalAlignment="Stretch" />
-        <Button Content="Select (Esc)" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="select" HorizontalAlignment="Stretch" />
+      <StackPanel Spacing="4" Width="230">
+        <TextBlock Text="Quick Sketch Menu (S)" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,0,0,2" />
+        <ctrl:CadToolButton ToolKey="line" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="line" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="rect2pt" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="rect2pt" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="circle" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="circle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="arc3pt" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="arc3pt" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="slot" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="slot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="dimension" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="dimension" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="trim" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="trim" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="fillet" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="fillet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="offset" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="offset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="select" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="select" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
       </StackPanel>
     </Border>
   </Panel>
