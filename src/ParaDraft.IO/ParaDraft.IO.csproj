@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ParaDraft.Core\ParaDraft.Core.csproj" />
+    <ProjectReference Include="..\ParaDraft.Document\ParaDraft.Document.csproj" />
+  </ItemGroup>
+</Project>

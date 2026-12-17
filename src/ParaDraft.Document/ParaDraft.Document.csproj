@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ParaDraft.Core\ParaDraft.Core.csproj" />
+    <ProjectReference Include="..\ParaDraft.Expressions\ParaDraft.Expressions.csproj" />
+    <ProjectReference Include="..\ParaDraft.Solver\ParaDraft.Solver.csproj" />
+  </ItemGroup>
+</Project>

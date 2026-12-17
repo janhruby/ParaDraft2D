@@ -67,6 +67,20 @@ public sealed class ConstraintSolver : IConstraintSolver
             }
         }
 
+        // Map DragTarget if attached to an unfixed point class and ensure its X/Y share a component
+        (int GlobalVarX, int GlobalVarY, double TargetX, double TargetY, double Weight)? globalDrag = null;
+        if (options.DragTarget is { } drag && compiled.PointIndexById.TryGetValue(drag.PointId, out int dragPtIdx))
+        {
+            int rootPt = compiled.PointUf.Find(dragPtIdx);
+            if (!compiled.PointClassFixed[rootPt])
+            {
+                int gx = compiled.PointClassVarX[rootPt];
+                int gy = compiled.PointClassVarY[rootPt];
+                compUf.Union(gx, gy);
+                globalDrag = (gx, gy, drag.TargetX, drag.TargetY, drag.Weight);
+            }
+        }
+
         var varsByRoot = new Dictionary<int, List<int>>();
         for (int v = 0; v < varCount; v++)
         {
@@ -90,19 +104,6 @@ public sealed class ConstraintSolver : IConstraintSolver
                 eqsByRoot[root] = list;
             }
             list.Add(compiled.VariableEquations[i]);
-        }
-
-        // Map DragTarget if attached to an unfixed point class
-        (int GlobalVarX, int GlobalVarY, double TargetX, double TargetY, double Weight)? globalDrag = null;
-        if (options.DragTarget is { } drag && compiled.PointIndexById.TryGetValue(drag.PointId, out int dragPtIdx))
-        {
-            int rootPt = compiled.PointUf.Find(dragPtIdx);
-            if (!compiled.PointClassFixed[rootPt])
-            {
-                int gx = compiled.PointClassVarX[rootPt];
-                int gy = compiled.PointClassVarY[rootPt];
-                globalDrag = (gx, gy, drag.TargetX, drag.TargetY, drag.Weight);
-            }
         }
 
         var globalSolvedX = (double[])compiled.GlobalX.Clone();
