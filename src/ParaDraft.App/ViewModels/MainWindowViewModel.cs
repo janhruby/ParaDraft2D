@@ -6,6 +6,7 @@ using ParaDraft.Document;
 using ParaDraft.IO;
 using ParaDraft.Rendering;
 using ParaDraft.Solver;
+using ParaDraft.Tools;
 
 namespace ParaDraft.App.ViewModels;
 
@@ -55,9 +56,17 @@ public sealed partial class DocumentTabViewModel : ObservableObject
         Session = new DocumentSession(document);
         Title = document.Name;
         ActiveLayerId = document.Layers.FirstOrDefault()?.Id ?? Guid.Empty;
+        ToolContext = new ToolContext(Session)
+        {
+            ActiveLayerId = ActiveLayerId,
+            Camera = Camera
+        };
+        Tools = ToolRegistry.CreateDefaultManager(ToolContext);
     }
 
     public DocumentSession Session { get; }
+    public ToolContext ToolContext { get; }
+    public ToolManager Tools { get; }
 
     [ObservableProperty]
     private string _title = "Untitled";
@@ -74,7 +83,10 @@ public sealed partial class DocumentTabViewModel : ObservableObject
     [ObservableProperty]
     private Guid _activeLayerId;
 
-    public HashSet<Guid> SelectedEntityIds { get; } = [];
+    partial void OnCameraChanged(CameraState value) => ToolContext.Camera = value;
+    partial void OnActiveLayerIdChanged(Guid value) => ToolContext.ActiveLayerId = value;
+
+    public HashSet<Guid> SelectedEntityIds => ToolContext.SelectedEntityIds;
     public HashSet<Guid> HighlightedEntityIds { get; } = [];
 }
 
@@ -148,7 +160,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public CadDocument CurrentDocument => ActiveTab.Session.Document;
     public SolveResult? CurrentSolveResult => ActiveTab.Session.LastSolveResult;
 
-    partial void OnActiveTabChanged(DocumentTabViewModel value) => RefreshFromActiveTab();
+    partial void OnActiveTabChanged(DocumentTabViewModel value)
+    {
+        value.Tools.Activate(ActiveToolId);
+        value.ToolContext.IsConstructionMode = IsConstructionMode;
+        RefreshFromActiveTab();
+    }
+
+    partial void OnActiveToolIdChanged(string value) => ActiveTab?.Tools.Activate(value);
+
+    partial void OnIsConstructionModeChanged(bool value)
+    {
+        if (ActiveTab is not null)
+        {
+            ActiveTab.ToolContext.IsConstructionMode = value;
+        }
+    }
 
     partial void OnIsCamViewChanged(bool value) => UpdateRenderOptions();
 
@@ -351,6 +378,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ShowConstraintBadges = !IsCamView,
             ShowPoints = !IsCamView,
             SelectedEntityIds = ActiveTab.SelectedEntityIds,
+            HoveredEntityId = ActiveTab.ToolContext.HoveredEntityId,
             HighlightedEntityIds = ActiveTab.HighlightedEntityIds
         };
     }

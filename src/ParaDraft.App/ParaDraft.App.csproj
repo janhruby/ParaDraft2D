@@ -20,5 +20,6 @@
     <ProjectReference Include="..\ParaDraft.IO\ParaDraft.IO.csproj" />
     <ProjectReference Include="..\ParaDraft.Rendering\ParaDraft.Rendering.csproj" />
     <ProjectReference Include="..\ParaDraft.Solver\ParaDraft.Solver.csproj" />
+    <ProjectReference Include="..\ParaDraft.Tools\ParaDraft.Tools.csproj" />
   </ItemGroup>
 </Project>
