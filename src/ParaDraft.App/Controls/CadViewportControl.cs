@@ -93,6 +93,36 @@ public sealed class CadViewportControl : Control
     public event Action<PointerEventArgs, Vec2>? ViewportPointerMoved;
     public event Action<PointerReleasedEventArgs, Vec2>? ViewportPointerReleased;
     public event Action<KeyEventArgs>? ViewportKeyDown;
+    public event Action<TextInputEventArgs>? ViewportTextInput;
+
+    public void ZoomToEntities(IEnumerable<Guid> entityIds)
+    {
+        CadDocument? doc = Document;
+        if (doc is null || Bounds.Width <= 0 || Bounds.Height <= 0)
+        {
+            return;
+        }
+
+        BoundingBox2D bounds = BoundingBox2D.Empty;
+        foreach (Guid id in entityIds)
+        {
+            if (doc.GetEntity(id) is { } entity)
+            {
+                bounds = bounds.Union(ViewportHitTester.ComputeEntityBounds(doc, entity));
+            }
+        }
+
+        if (bounds.IsEmpty)
+        {
+            ZoomToFit();
+            return;
+        }
+
+        double zoomX = (Bounds.Width * 0.65) / Math.Max(bounds.Width, 10.0);
+        double zoomY = (Bounds.Height * 0.65) / Math.Max(bounds.Height, 10.0);
+        double zoom = Math.Clamp(Math.Min(zoomX, zoomY), 0.1, 200.0);
+        Camera = new CameraState(bounds.Center.X, bounds.Center.Y, zoom);
+    }
 
     public void ZoomToFit()
     {
@@ -251,6 +281,12 @@ public sealed class CadViewportControl : Control
         {
             _isSpaceHeld = false;
         }
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        base.OnTextInput(e);
+        ViewportTextInput?.Invoke(e);
     }
 
     private sealed class SkiaDrawOp(
