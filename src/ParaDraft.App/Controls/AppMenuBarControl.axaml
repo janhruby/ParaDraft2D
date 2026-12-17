@@ -54,7 +54,6 @@
         <MenuItem Header="Show Constraint _Badges" ToggleType="CheckBox" IsChecked="{Binding ShowConstraintBadges}" />
         <MenuItem Header="Print _Lineweights" ToggleType="CheckBox" IsChecked="{Binding PrintLineweights}" />
         <Separator />
-        <MenuItem Header="Toggle _Dark / Light Theme" Command="{Binding ToggleThemeCommand}" />
         <MenuItem Header="Command _Palette" Command="{Binding ToggleCommandPaletteCommand}" InputGesture="Ctrl+K" />
       </MenuItem>
 

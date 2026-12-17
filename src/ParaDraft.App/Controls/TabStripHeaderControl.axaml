@@ -57,7 +57,6 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <ctrl:CadToolButton ToolKey="theme" DisplayMode="Compact" Command="{Binding ToggleThemeCommand}" />
         <ctrl:CadToolButton ToolKey="command_palette" DisplayMode="Compact" Command="{Binding ToggleCommandPaletteCommand}" />
       </StackPanel>
     </Grid>

@@ -13,7 +13,7 @@ public partial class MainWindow : Window
         {
             if (DataContext is MainWindowViewModel vm)
             {
-                vm.AttachServices(new AvaloniaFileDialogService(this), AvaloniaThemeService.Instance, Viewport);
+                vm.AttachServices(new AvaloniaFileDialogService(this), Viewport);
             }
         };
     }

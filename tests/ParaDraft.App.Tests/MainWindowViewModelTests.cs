@@ -163,7 +163,7 @@ public class MainWindowViewModelTests
             vm.ParametersPanel.NewParamExpression = "80 mm";
             vm.ParametersPanel.AddParameterCommand.Execute(null);
 
-            vm.AttachServices(new StubFileDialogService(p2dPath, p2dPath), AvaloniaThemeService.Instance, null);
+            vm.AttachServices(new StubFileDialogService(p2dPath, p2dPath), null);
             await vm.SaveAsCommand.ExecuteAsync(null);
             File.Exists(p2dPath).ShouldBeTrue();
             vm.ActiveTab.IsDirty.ShouldBeFalse();
@@ -172,7 +172,7 @@ public class MainWindowViewModelTests
             vm.Tabs.Count.ShouldBe(2);
             vm.CurrentDocument.Parameters.Count.ShouldBe(1);
 
-            vm.AttachServices(new StubFileDialogService(svgPath, svgPath), AvaloniaThemeService.Instance, null);
+            vm.AttachServices(new StubFileDialogService(svgPath, svgPath), null);
             await vm.ExportCommand.ExecuteAsync("svg|cam");
             File.Exists(svgPath).ShouldBeTrue();
 

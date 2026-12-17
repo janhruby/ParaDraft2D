@@ -14,14 +14,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 {
     private readonly AppSettings _settings;
     private IFileDialogService _fileDialogs = NullFileDialogService.Instance;
-    private IThemeService _themeService = AvaloniaThemeService.Instance;
     private IViewportController? _viewport;
     private bool _isRefreshing;
 
     public MainWindowViewModel()
     {
         _settings = AppSettingsService.Load();
-        _isDarkTheme = _settings.IsDarkTheme;
         _snapEnabled = _settings.SnapEnabled;
         _printLineweights = _settings.PrintLineweights;
 
@@ -70,7 +68,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     [ObservableProperty] private DocumentTabViewModel _activeTab = null!;
     [ObservableProperty] private bool _isCamView;
-    [ObservableProperty] private bool _isDarkTheme = true;
     [ObservableProperty] private bool _printLineweights;
     [ObservableProperty] private bool _showGrid = true;
     [ObservableProperty] private bool _showConstraintBadges = true;
@@ -95,14 +92,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     public void AttachServices(
         IFileDialogService fileDialogs,
-        IThemeService themeService,
         IViewportController? viewportController)
     {
         _fileDialogs = fileDialogs ?? NullFileDialogService.Instance;
-        _themeService = themeService ?? AvaloniaThemeService.Instance;
         _viewport = viewportController;
         ReferenceImagesPanel.AttachDialogService(_fileDialogs);
-        _themeService.ApplyTheme(IsDarkTheme);
     }
 
     // ==================== IWorkspaceHost ====================
@@ -156,14 +150,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     partial void OnIsCamViewChanged(bool value) => UpdateRenderOptions();
     partial void OnShowGridChanged(bool value) => UpdateRenderOptions();
     partial void OnShowConstraintBadgesChanged(bool value) => UpdateRenderOptions();
-
-    partial void OnIsDarkThemeChanged(bool value)
-    {
-        _settings.IsDarkTheme = value;
-        AppSettingsService.Save(_settings);
-        UpdateRenderOptions();
-        _themeService.ApplyTheme(value);
-    }
 
     partial void OnPrintLineweightsChanged(bool value)
     {
@@ -394,7 +380,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     [RelayCommand] private void SetDesignView() => IsCamView = false;
     [RelayCommand] private void SetCamView() => IsCamView = true;
-    [RelayCommand] private void ToggleTheme() => IsDarkTheme = !IsDarkTheme;
     [RelayCommand] private void ToggleConstruction() => IsConstructionMode = !IsConstructionMode;
     [RelayCommand] private void SelectTool(string toolId) => ActiveToolId = toolId;
     [RelayCommand] private void ZoomToFit() => _viewport?.ZoomToFit();
@@ -556,7 +541,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     {
         CurrentRenderOptions = new RenderOptions
         {
-            Theme = IsDarkTheme ? RenderTheme.Dark : RenderTheme.Light,
+            Theme = RenderTheme.Dark,
             IsCamView = IsCamView,
             PrintLineweights = PrintLineweights,
             ShowGrid = ShowGrid,
@@ -657,7 +642,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
             new("Design View", "View", "", () => IsCamView = false),
             new("Clean CAM View", "View", "", () => IsCamView = true),
             new("Zoom to Fit", "View", "Z", ZoomToFit),
-            new("Toggle Dark / Light Theme", "View", "", () => IsDarkTheme = !IsDarkTheme),
             new("Toggle Print Lineweights", "View", "", () => PrintLineweights = !PrintLineweights),
             new("Highlight DOF Issues", "View", "", HighlightDofIssues),
             new("New Drawing Tab", "File", "Ctrl+N", NewTab),

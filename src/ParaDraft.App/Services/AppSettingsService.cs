@@ -6,7 +6,6 @@ namespace ParaDraft.App.Services;
 
 public sealed class AppSettings
 {
-    public bool IsDarkTheme { get; set; } = true;
     public List<string> RecentFiles { get; set; } = [];
     public double GridMajorStepMm { get; set; } = 10.0;
     public int GridSubdivisions { get; set; } = 5;

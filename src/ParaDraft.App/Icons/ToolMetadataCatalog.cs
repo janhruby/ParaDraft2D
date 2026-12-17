@@ -106,7 +106,6 @@ public static class ToolMetadataCatalog
         Add("view_design", "Design View", "Design", "", "Show all sketch points, construction geometry, constraints, dimensions, and grid.");
         Add("view_cam", "Clean CAM View", "CAM", "", "Preview only CAM-exportable closed profiles and outer contours at 1:1 scale.");
         Add("export", "Export Drawing", "Export", "", "Export the document to DXF, SVG, or vector PDF using CAM-only or Full Drawing presets.");
-        Add("theme", "Toggle Theme", "Theme", "", "Switch between Dark CAD theme and High-Contrast Light drafting theme.");
         Add("command_palette", "Command Palette", "Cmds", "Ctrl+K", "Search and run any tool, constraint, annotation, view mode, or export command.");
 
         return map;

@@ -24,7 +24,6 @@ public class ToolIconsAndMetadataTests
         "view_design",
         "view_cam",
         "export",
-        "theme",
         "command_palette"
     ];
 
