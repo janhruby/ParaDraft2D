@@ -2,10 +2,19 @@ using ParaDraft.Core;
 
 namespace ParaDraft.Expressions;
 
+public enum ExpressionExpectedKind
+{
+    Dimensionless,
+    Length,
+    Angle,
+    LengthOrExplicitAngle
+}
+
 public sealed record ExpressionEvaluationContext(
     DisplayUnit DefaultLengthUnit,
     ExpressionUnitKind ExpectedKind,
-    IReadOnlyDictionary<string, ExpressionValue> Variables
+    IReadOnlyDictionary<string, ExpressionValue> Variables,
+    bool AllowExplicitAngle = false
 );
 
 public static class ExpressionEvaluator
@@ -33,6 +42,10 @@ public static class ExpressionEvaluator
             {
                 double mm = UnitConverter.ToMillimeters(raw.CanonicalValue, context.DefaultLengthUnit);
                 return new ExpressionValue(mm, UnitDimension.Length);
+            }
+            if (context.AllowExplicitAngle && raw.Dimension == UnitDimension.Angle)
+            {
+                return raw;
             }
             if (raw.Dimension != UnitDimension.Length)
             {

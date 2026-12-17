@@ -431,3 +431,46 @@ public sealed class RemoveSheetCommand(
         }
     }
 }
+
+public sealed class AddFeatureGroupCommand(
+    FeatureGroup group,
+    string description = "Add Feature Group") : IUndoableCommand
+{
+    public string Description { get; } = description;
+
+    public void Execute(CadDocument document)
+    {
+        if (document.FeatureGroups.All(g => g.Id != group.Id))
+        {
+            document.FeatureGroups.Add(group);
+        }
+    }
+
+    public void Undo(CadDocument document) =>
+        document.FeatureGroups.RemoveAll(g => g.Id == group.Id);
+}
+
+public sealed class RemoveFeatureGroupCommand(
+    Guid groupId,
+    string description = "Remove Feature Group") : IUndoableCommand
+{
+    private FeatureGroup? _removed;
+    public string Description { get; } = description;
+
+    public void Execute(CadDocument document)
+    {
+        _removed = document.FeatureGroups.FirstOrDefault(g => g.Id == groupId);
+        if (_removed is not null)
+        {
+            document.FeatureGroups.Remove(_removed);
+        }
+    }
+
+    public void Undo(CadDocument document)
+    {
+        if (_removed is not null && document.FeatureGroups.All(g => g.Id != _removed.Id))
+        {
+            document.FeatureGroups.Add(_removed);
+        }
+    }
+}

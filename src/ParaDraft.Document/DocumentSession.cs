@@ -9,15 +9,27 @@ namespace ParaDraft.Document;
 public sealed class DocumentSession
 {
     private readonly IConstraintSolver _solver;
+    private IFeatureGroupRegenerator? _featureRegenerator;
     private readonly Dictionary<Guid, ParameterEvaluationOutcome> _parameterDiagnostics = new();
     private readonly Dictionary<Guid, string> _constraintExpressionErrors = new();
+    private IReadOnlyDictionary<string, ExpressionValue> _resolvedVariables = new Dictionary<string, ExpressionValue>();
 
-    public DocumentSession(CadDocument document, IConstraintSolver? solver = null)
+    public DocumentSession(
+        CadDocument document,
+        IConstraintSolver? solver = null,
+        IFeatureGroupRegenerator? featureRegenerator = null)
     {
         Document = document ?? throw new ArgumentNullException(nameof(document));
         _solver = solver ?? new ConstraintSolver();
+        _featureRegenerator = featureRegenerator;
         History = new CommandHistory(Document, _ => Recompute());
         Recompute();
+    }
+
+    public IFeatureGroupRegenerator? FeatureGroupRegenerator
+    {
+        get => _featureRegenerator;
+        set => _featureRegenerator = value;
     }
 
     public CadDocument Document { get; }
@@ -25,6 +37,7 @@ public sealed class DocumentSession
     public SolveResult? LastSolveResult { get; private set; }
     public IReadOnlyDictionary<Guid, ParameterEvaluationOutcome> ParameterDiagnostics => _parameterDiagnostics;
     public IReadOnlyDictionary<Guid, string> ConstraintExpressionErrors => _constraintExpressionErrors;
+    public IReadOnlyDictionary<string, ExpressionValue> ResolvedVariables => _resolvedVariables;
 
     public SolveResult Recompute()
     {
@@ -33,8 +46,9 @@ public sealed class DocumentSession
 
         // 1. Evaluate Parameter DAG
         var inputs = Document.Parameters.Select(p =>
-            new ParameterInput(p.Id, p.Name, p.Expression, ExpressionUnitKind.Length));
+            new ParameterInput(p.Id, p.Name, p.Expression, ExpressionUnitKind.Length, AllowExplicitAngle: true));
         ParameterDagResult dagResult = ParameterDagEvaluator.EvaluateAll(inputs, Document.DefaultUnit);
+        _resolvedVariables = dagResult.ResolvedVariables;
 
         foreach (ParameterDefinition param in Document.Parameters)
         {
@@ -79,6 +93,16 @@ public sealed class DocumentSession
         SolverSystem system = DocumentSolverBridge.BuildSolverSystem(Document);
         SolveResult result = _solver.Solve(system, new SolveOptions());
         DocumentSolverBridge.ApplySolveResult(Document, result);
+
+        // 4. Regenerate derived FeatureGroups (Offset, Patterns, Mirror) from updated sources & re-solve if needed
+        if (_featureRegenerator is not null && Document.FeatureGroups.Count > 0)
+        {
+            _featureRegenerator.Regenerate(Document, dagResult.ResolvedVariables);
+            SolverSystem postRegenSystem = DocumentSolverBridge.BuildSolverSystem(Document);
+            result = _solver.Solve(postRegenSystem, new SolveOptions());
+            DocumentSolverBridge.ApplySolveResult(Document, result);
+        }
+
         LastSolveResult = result;
         return result;
     }

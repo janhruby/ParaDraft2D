@@ -7,6 +7,7 @@ using ParaDraft.IO;
 using ParaDraft.Rendering;
 using ParaDraft.Solver;
 using ParaDraft.Tools;
+using ParaDraft.Tools.Modify;
 
 namespace ParaDraft.App.ViewModels;
 
@@ -53,7 +54,7 @@ public sealed partial class DocumentTabViewModel : ObservableObject
 {
     public DocumentTabViewModel(CadDocument document)
     {
-        Session = new DocumentSession(document);
+        Session = new DocumentSession(document, featureRegenerator: new FeatureGroupRegenerator());
         Title = document.Name;
         ActiveLayerId = document.Layers.FirstOrDefault()?.Id ?? Guid.Empty;
         ToolContext = new ToolContext(Session)

@@ -6,7 +6,8 @@ public sealed record ParameterInput(
     Guid Id,
     string Name,
     string Expression,
-    ExpressionUnitKind ExpectedKind = ExpressionUnitKind.Length
+    ExpressionUnitKind ExpectedKind = ExpressionUnitKind.Length,
+    bool AllowExplicitAngle = false
 );
 
 public enum ParameterEvaluationErrorKind
@@ -213,7 +214,11 @@ public static class ParameterDagEvaluator
 
             try
             {
-                var ctx = new ExpressionEvaluationContext(defaultLengthUnit, p.ExpectedKind, resolvedVars);
+                var ctx = new ExpressionEvaluationContext(
+                    defaultLengthUnit,
+                    p.ExpectedKind,
+                    resolvedVars,
+                    p.AllowExplicitAngle);
                 ExpressionValue val = ExpressionEvaluator.Evaluate(asts[id], ctx);
                 resolvedVars[p.Name] = val;
                 outcomes[id] = new ParameterEvaluationOutcome(
