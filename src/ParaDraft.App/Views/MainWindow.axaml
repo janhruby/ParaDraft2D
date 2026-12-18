@@ -7,6 +7,7 @@
         x:Class="ParaDraft.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="ParaDraft2D"
+        Icon="avares://ParaDraft.App/Assets/ParaDraft2D.ico"
         Width="1440"
         Height="900"
         Background="#0F1115"
