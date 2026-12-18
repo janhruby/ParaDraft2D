@@ -66,6 +66,13 @@
       <Setter Property="MinWidth" Value="0" />
     </Style>
 
+    <Style Selector="Button.cad-tool.ribbon-more">
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <!-- Ribbon color-coded groups -->
     <Style Selector="Border.ribbon-group">
       <Setter Property="Background" Value="#141923" />
@@ -93,6 +100,9 @@
       <Setter Property="Background" Value="#17344A" />
       <Setter Property="BorderBrush" Value="#38BDF8" />
     </Style>
+    <Style Selector="Border.ribbon-group.group-drawing Button.ribbon-more">
+      <Setter Property="Foreground" Value="#38BDF8" />
+    </Style>
 
     <!-- Tools (Amber #F59E0B) -->
     <Style Selector="Border.ribbon-group.group-tools">
@@ -110,6 +120,9 @@
       <Setter Property="Background" Value="#3D2B10" />
       <Setter Property="BorderBrush" Value="#F59E0B" />
     </Style>
+    <Style Selector="Border.ribbon-group.group-tools Button.ribbon-more">
+      <Setter Property="Foreground" Value="#F59E0B" />
+    </Style>
 
     <!-- Constraints (Emerald #10B981) -->
     <Style Selector="Border.ribbon-group.group-constraints">
@@ -118,6 +131,9 @@
     </Style>
     <Style Selector="Border.ribbon-group.group-constraints ctrl|CadIcon">
       <Setter Property="AccentBrush" Value="#10B981" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-constraints Button.ribbon-more">
+      <Setter Property="Foreground" Value="#10B981" />
     </Style>
 
     <!-- Dimensions (Violet #A78BFA) -->
@@ -132,6 +148,9 @@
       <Setter Property="Background" Value="#2E234D" />
       <Setter Property="BorderBrush" Value="#A78BFA" />
     </Style>
+    <Style Selector="Border.ribbon-group.group-dimensions Button.ribbon-more">
+      <Setter Property="Foreground" Value="#A78BFA" />
+    </Style>
 
     <!-- Annotations (Rose #FB7185) -->
     <Style Selector="Border.ribbon-group.group-annotations">
@@ -144,6 +163,9 @@
     <Style Selector="Border.ribbon-group.group-annotations Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#451D2B" />
       <Setter Property="BorderBrush" Value="#FB7185" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-annotations Button.ribbon-more">
+      <Setter Property="Foreground" Value="#FB7185" />
     </Style>
 
     <!-- Window chrome document tabs & compact menu -->
