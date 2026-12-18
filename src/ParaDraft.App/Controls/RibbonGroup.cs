@@ -210,7 +210,10 @@ public sealed class RibbonGroup : Border
         _flyoutHost.Classes.Clear();
         foreach (string cls in Classes)
         {
-            _flyoutHost.Classes.Add(cls);
+            if (!string.IsNullOrEmpty(cls) && cls[0] != ':')
+            {
+                _flyoutHost.Classes.Add(cls);
+            }
         }
     }
 }
