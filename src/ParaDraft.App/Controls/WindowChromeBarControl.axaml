@@ -12,13 +12,8 @@
           BorderThickness="0,0,0,1"
           chrome:WindowDecorationProperties.ElementRole="TitleBar">
     <Grid ColumnDefinitions="Auto,*,Auto">
-      <!-- Left: Brand & icon (drag area) + Main Menu (interactive) -->
+      <!-- Left: Brand (drag area) + Main Menu (interactive) -->
       <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-        <Image Source="avares://ParaDraft.App/Assets/ParaDraft2D.png"
-               Width="20"
-               Height="20"
-               VerticalAlignment="Center"
-               Margin="2,0,2,0" />
         <TextBlock Text="ParaDraft2D"
                    FontWeight="Bold"
                    FontSize="12.5"
