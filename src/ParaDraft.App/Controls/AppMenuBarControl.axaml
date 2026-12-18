@@ -65,5 +65,14 @@
         <Separator />
         <MenuItem Header="Snap to Grid" ToggleType="CheckBox" IsChecked="{Binding SnapEnabled}" />
       </MenuItem>
+
+      <MenuItem Header="_Help">
+        <MenuItem Header="Check for _Updates..." Command="{Binding Updates.CheckForUpdatesCommand}" />
+        <MenuItem Header="Check for Updates on _Startup" ToggleType="CheckBox" IsChecked="{Binding Updates.CheckForUpdatesOnStartup}" />
+        <Separator />
+        <MenuItem Header="Open _Releases Page" Command="{Binding Updates.OpenReleasesPageCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding Updates.VersionDisplay}" IsEnabled="False" />
+      </MenuItem>
     </Menu>
 </UserControl>

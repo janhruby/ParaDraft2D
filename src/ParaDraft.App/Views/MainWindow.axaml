@@ -26,11 +26,40 @@
     <KeyBinding Gesture="Escape" Command="{Binding HandleEscapeCommand}" />
   </Window.KeyBindings>
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="{Binding #RootWindow.OffScreenMargin}">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="{Binding #RootWindow.OffScreenMargin}">
     <ctrl:WindowChromeBarControl Grid.Row="0" />
     <ctrl:CadRibbonControl Grid.Row="1" />
 
-    <Grid Grid.Row="2" ColumnDefinitions="265,*,295">
+    <Border Grid.Row="2"
+            IsVisible="{Binding Updates.IsUpdateBannerVisible}"
+            Background="#162A3E"
+            BorderBrush="#38BDF8"
+            BorderThickness="0,0,0,1"
+            Padding="12,5">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Text="{Binding Updates.UpdateBannerMessage}"
+                   FontSize="12"
+                   Foreground="#E2E8F0"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Content="{Binding Updates.UpdateBannerActionText}"
+                Command="{Binding Updates.ApplyBannerUpdateCommand}"
+                Padding="10,3"
+                Margin="8,0,6,0"
+                FontSize="11.5" />
+        <Button Grid.Column="2"
+                Content="×"
+                Command="{Binding Updates.DismissUpdateBannerCommand}"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="6,2"
+                FontSize="12"
+                Foreground="#94A3B8"
+                ToolTip.Tip="Dismiss update notice" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="3" ColumnDefinitions="265,*,295">
       <ctrl:LeftSidebarControl Grid.Column="0" />
 
       <Grid Grid.Column="1">
@@ -57,6 +86,6 @@
       <ctrl:RightInspectorControl Grid.Column="2" />
     </Grid>
 
-    <ctrl:StatusBarControl Grid.Row="3" />
+    <ctrl:StatusBarControl Grid.Row="4" />
   </Grid>
 </Window>

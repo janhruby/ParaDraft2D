@@ -12,6 +12,7 @@ public sealed class AppSettings
     public bool SnapEnabled { get; set; } = true;
     public bool PrintLineweights { get; set; }
     public DisplayUnit DefaultUnit { get; set; } = DisplayUnit.Millimeters;
+    public bool CheckForUpdatesOnStartup { get; set; } = true;
 }
 
 public static class AppSettingsService

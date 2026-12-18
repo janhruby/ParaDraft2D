@@ -12,4 +12,13 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+
+  <PropertyGroup Label="Packaging and Metadata">
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Product>ParaDraft2D</Product>
+    <Authors>Jan Hruby</Authors>
+    <Company>ParaDraft2D</Company>
+    <Description>Standalone offline 2D parametric CAD desktop application.</Description>
+    <RepositoryUrl>https://github.com/janhruby/ParaDraft2D</RepositoryUrl>
+  </PropertyGroup>
 </Project>

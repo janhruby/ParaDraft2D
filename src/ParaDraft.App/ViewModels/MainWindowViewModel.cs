@@ -37,6 +37,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         ConstraintsInspector = new ConstraintsInspectorViewModel(this, ToolHud);
         AnnotationsInspector = new AnnotationsInspectorViewModel(this);
         CommandPalette = new CommandPaletteViewModel();
+        Updates = new AppUpdateViewModel(this, _settings);
 
         CadDocument initialDoc = CadDocument.CreateDefault("Drawing 1");
         initialDoc.DefaultUnit = _settings.DefaultUnit;
@@ -61,6 +62,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     public AnnotationsInspectorViewModel AnnotationsInspector { get; }
     public ToolHudViewModel ToolHud { get; }
     public CommandPaletteViewModel CommandPalette { get; }
+    public AppUpdateViewModel Updates { get; }
 
     public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
     public ObservableCollection<string> RecentFiles { get; } = [];
@@ -92,11 +94,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     public void AttachServices(
         IFileDialogService fileDialogs,
-        IViewportController? viewportController)
+        IViewportController? viewportController,
+        IAppUpdateService? updateService = null)
     {
         _fileDialogs = fileDialogs ?? NullFileDialogService.Instance;
         _viewport = viewportController;
         ReferenceImagesPanel.AttachDialogService(_fileDialogs);
+        if (updateService is not null)
+        {
+            Updates.AttachUpdateService(updateService);
+        }
     }
 
     // ==================== IWorkspaceHost ====================
@@ -712,7 +719,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
             new("Undo", "Edit", "Ctrl+Z", Undo),
             new("Redo", "Edit", "Ctrl+Y", Redo),
             new("Select All", "Edit", "Ctrl+A", SelectAll),
-            new("Delete Selection", "Edit", "Del", SelectionInspector.DeleteSelection)
+            new("Delete Selection", "Edit", "Del", SelectionInspector.DeleteSelection),
+            new("Check for Updates", "Help", "", () => _ = Updates.CheckForUpdatesCommand.ExecuteAsync(null))
         ]);
     }
 }

@@ -13,7 +13,18 @@ public partial class MainWindow : Window
         {
             if (DataContext is MainWindowViewModel vm)
             {
-                vm.AttachServices(new AvaloniaFileDialogService(this), Viewport);
+                vm.AttachServices(
+                    new AvaloniaFileDialogService(this),
+                    Viewport,
+                    new VelopackUpdateService());
+            }
+        };
+
+        Opened += (_, _) =>
+        {
+            if (DataContext is MainWindowViewModel vm)
+            {
+                _ = vm.Updates.CheckForUpdatesInBackgroundAsync();
             }
         };
     }

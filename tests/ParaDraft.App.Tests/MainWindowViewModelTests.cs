@@ -13,6 +13,27 @@ namespace ParaDraft.App.Tests;
 
 public class MainWindowViewModelTests
 {
+    private sealed class StubAppUpdateService(
+        AppUpdateCheckResult checkResult,
+        bool isInstalled = false,
+        string currentVersion = "0.1.0") : IAppUpdateService
+    {
+        public string CurrentVersion { get; } = currentVersion;
+        public bool IsInstalled { get; } = isInstalled;
+        public string RepositoryUrl => "https://github.com/janhruby/ParaDraft2D";
+        public int DownloadCallCount { get; private set; }
+
+        public Task<AppUpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(checkResult);
+
+        public Task DownloadAndApplyUpdateAsync(Action<int>? progress = null, CancellationToken cancellationToken = default)
+        {
+            DownloadCallCount++;
+            progress?.Invoke(100);
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class StubFileDialogService(string? openPath, string? savePath) : IFileDialogService
     {
         public Task<string?> OpenFileAsync(string title, string filterName, IReadOnlyList<string> patterns) =>
@@ -289,5 +310,38 @@ public class MainWindowViewModelTests
 
         vm.HandleEscapeCommand.Execute(null);
         vm.ActiveToolId.ShouldBe("select");
+    }
+
+    [Fact]
+    public async Task AppUpdateViewModel_CheckBackgroundAndApplyWorkWithStubService()
+    {
+        var vm = new MainWindowViewModel();
+        var stubAvailable = new StubAppUpdateService(
+            new AppUpdateCheckResult(AppUpdateStatus.UpdateAvailable, "0.2.0", ReleaseUrl: "https://github.com/janhruby/ParaDraft2D/releases/tag/v0.2.0"),
+            isInstalled: true,
+            currentVersion: "0.1.0");
+
+        vm.AttachServices(NullFileDialogService.Instance, null, stubAvailable);
+        vm.Updates.VersionDisplay.ShouldBe("ParaDraft2D v0.1.0");
+
+        // Startup background check shows banner when enabled
+        vm.Updates.CheckForUpdatesOnStartup = true;
+        await vm.Updates.CheckForUpdatesInBackgroundAsync();
+        vm.Updates.IsUpdateBannerVisible.ShouldBeTrue();
+        vm.Updates.UpdateBannerMessage.ShouldContain("0.2.0");
+        vm.Updates.UpdateBannerActionText.ShouldBe("Update & Restart");
+
+        // Apply banner downloads and installs when Velopack-installed
+        await vm.Updates.ApplyBannerUpdateCommand.ExecuteAsync(null);
+        stubAvailable.DownloadCallCount.ShouldBe(1);
+
+        vm.Updates.DismissUpdateBannerCommand.Execute(null);
+        vm.Updates.IsUpdateBannerVisible.ShouldBeFalse();
+
+        // Explicit check when up to date
+        var stubUpToDate = new StubAppUpdateService(new AppUpdateCheckResult(AppUpdateStatus.UpToDate));
+        vm.AttachServices(NullFileDialogService.Instance, null, stubUpToDate);
+        await vm.Updates.CheckForUpdatesCommand.ExecuteAsync(null);
+        vm.StatusMessage.ShouldContain("up to date");
     }
 }
