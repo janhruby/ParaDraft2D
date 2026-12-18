@@ -70,6 +70,9 @@ public sealed class CadViewportControl : Control, IViewportController
     public static readonly StyledProperty<ICommand?> CloseQuickMenuCommandProperty =
         AvaloniaProperty.Register<CadViewportControl, ICommand?>(nameof(CloseQuickMenuCommand));
 
+    public static readonly StyledProperty<ICommand?> EscapeCommandProperty =
+        AvaloniaProperty.Register<CadViewportControl, ICommand?>(nameof(EscapeCommand));
+
     static CadViewportControl()
     {
         AffectsRender<CadViewportControl>(
@@ -99,6 +102,7 @@ public sealed class CadViewportControl : Control, IViewportController
     public ICommand? ToggleQuickMenuCommand { get => GetValue(ToggleQuickMenuCommandProperty); set => SetValue(ToggleQuickMenuCommandProperty, value); }
     public ICommand? ToggleConstructionCommand { get => GetValue(ToggleConstructionCommandProperty); set => SetValue(ToggleConstructionCommandProperty, value); }
     public ICommand? CloseQuickMenuCommand { get => GetValue(CloseQuickMenuCommandProperty); set => SetValue(CloseQuickMenuCommandProperty, value); }
+    public ICommand? EscapeCommand { get => GetValue(EscapeCommandProperty); set => SetValue(EscapeCommandProperty, value); }
 
     public Action<IRenderOverlay>? OverlayRenderer { get; set; }
 
@@ -298,21 +302,38 @@ public sealed class CadViewportControl : Control, IViewportController
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Space)
-        {
-            _isSpaceHeld = true;
-        }
-
         if (ToolManager is not { } tools) return;
         SyncToolContext(tools);
 
-        if (tools.Context.Hud.IsActive && e.Key is Key.Tab or Key.Enter or Key.Return or Key.Back or Key.Escape)
+        if (e.Key == Key.Escape)
         {
-            tools.OnKeyDown(new ToolKeyEvent(e.Key.ToString(), null, MapModifiers(e.KeyModifiers)));
-            InteractionCommittedCommand?.Execute(null);
+            EscapeCommand?.Execute(null);
             e.Handled = true;
             InvalidateVisual();
             return;
+        }
+
+        if (tools.Context.Hud.IsActive)
+        {
+            if (e.Key is Key.Tab or Key.Enter or Key.Return or Key.Back)
+            {
+                tools.OnKeyDown(new ToolKeyEvent(e.Key.ToString(), null, MapModifiers(e.KeyModifiers)));
+                InteractionCommittedCommand?.Execute(null);
+                e.Handled = true;
+                InvalidateVisual();
+                return;
+            }
+
+            if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            {
+                // Let OnTextInput deliver typed characters once without double-handling or shortcut stealing.
+                return;
+            }
+        }
+
+        if (e.Key == Key.Space)
+        {
+            _isSpaceHeld = true;
         }
 
         if (!IsShortcutBlocked && e.KeyModifiers == KeyModifiers.None && TryHandleShortcut(e.Key))
@@ -358,10 +379,6 @@ public sealed class CadViewportControl : Control, IViewportController
             case Key.O: SelectToolCommand?.Execute("offset"); return true;
             case Key.S: ToggleQuickMenuCommand?.Execute(null); return true;
             case Key.X: ToggleConstructionCommand?.Execute(null); return false;
-            case Key.Escape:
-                CloseQuickMenuCommand?.Execute(null);
-                SelectToolCommand?.Execute("select");
-                return false;
             default:
                 return false;
         }

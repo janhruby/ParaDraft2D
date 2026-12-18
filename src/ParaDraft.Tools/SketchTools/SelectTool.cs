@@ -28,6 +28,34 @@ public sealed class SelectTool : ITool
     {
         if (e.Button != ToolMouseButton.Left) return;
 
+        Guid? hitConstraintId = ConstraintVisualLayout.HitTestConstraint(
+            e.ScreenPos,
+            ctx.Document,
+            ctx.Session.LastSolveResult,
+            ctx.Camera,
+            ctx.ViewportWidth,
+            ctx.ViewportHeight);
+        if (hitConstraintId is { } cid)
+        {
+            if (e.Modifiers.HasFlag(ToolModifiers.Shift))
+            {
+                if (!ctx.SelectedConstraintIds.Remove(cid))
+                {
+                    ctx.SelectedConstraintIds.Add(cid);
+                }
+            }
+            else
+            {
+                ctx.SelectedEntityIds.Clear();
+                ctx.SelectedConstraintIds.Clear();
+                ctx.SelectedConstraintIds.Add(cid);
+            }
+
+            ctx.DocumentMutated();
+            ctx.Invalidate();
+            return;
+        }
+
         Guid? hitId = HitTest(e.WorldPos, ctx);
         if (hitId is { } id)
         {
@@ -40,6 +68,7 @@ public sealed class SelectTool : ITool
             }
             else
             {
+                ctx.SelectedConstraintIds.Clear();
                 ctx.SelectedEntityIds.Clear();
                 ctx.SelectedEntityIds.Add(id);
             }
@@ -61,6 +90,7 @@ public sealed class SelectTool : ITool
         if (!e.Modifiers.HasFlag(ToolModifiers.Shift))
         {
             ctx.SelectedEntityIds.Clear();
+            ctx.SelectedConstraintIds.Clear();
         }
         _isBoxSelecting = true;
         _boxStartScreen = e.ScreenPos;
@@ -91,10 +121,18 @@ public sealed class SelectTool : ITool
             return;
         }
 
-        Guid? hovered = HitTest(e.WorldPos, ctx);
-        if (ctx.HoveredEntityId != hovered)
+        Guid? hoveredConstraint = ConstraintVisualLayout.HitTestConstraint(
+            e.ScreenPos,
+            ctx.Document,
+            ctx.Session.LastSolveResult,
+            ctx.Camera,
+            ctx.ViewportWidth,
+            ctx.ViewportHeight);
+        Guid? hoveredEntity = hoveredConstraint is null ? HitTest(e.WorldPos, ctx) : null;
+        if (ctx.HoveredConstraintId != hoveredConstraint || ctx.HoveredEntityId != hoveredEntity)
         {
-            ctx.HoveredEntityId = hovered;
+            ctx.HoveredConstraintId = hoveredConstraint;
+            ctx.HoveredEntityId = hoveredEntity;
             ctx.Invalidate();
         }
     }
@@ -144,15 +182,27 @@ public sealed class SelectTool : ITool
     {
         if (e.Key == "Escape")
         {
-            ctx.SelectedEntityIds.Clear();
-            ctx.DocumentMutated();
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
-        else if (e.Key == "Delete" && ctx.SelectedEntityIds.Count > 0)
+        else if (e.Key == "Delete" && (ctx.SelectedEntityIds.Count > 0 || ctx.SelectedConstraintIds.Count > 0))
         {
-            var ids = ctx.SelectedEntityIds.ToList();
-            ctx.Session.History.Execute(new RemoveEntitiesCommand(ids, "Delete Selection"));
-            ctx.SelectedEntityIds.Clear();
+            ctx.Session.History.BeginTransaction("Delete Selection");
+            if (ctx.SelectedConstraintIds.Count > 0)
+            {
+                foreach (Guid cid in ctx.SelectedConstraintIds.ToList())
+                {
+                    ctx.Session.History.Execute(new RemoveConstraintCommand(cid));
+                }
+                ctx.SelectedConstraintIds.Clear();
+            }
+            if (ctx.SelectedEntityIds.Count > 0)
+            {
+                var ids = ctx.SelectedEntityIds.ToList();
+                ctx.Session.History.Execute(new RemoveEntitiesCommand(ids, "Delete Selection"));
+                ctx.SelectedEntityIds.Clear();
+            }
+            ctx.Session.History.Commit();
             ctx.DocumentMutated();
             ctx.Invalidate();
         }
@@ -169,6 +219,48 @@ public sealed class SelectTool : ITool
             ctx.DocumentMutated();
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_draggingPointId.HasValue)
+        {
+            if (_preDragPositions is not null)
+            {
+                foreach (var (id, (x, y)) in _preDragPositions)
+                {
+                    if (ctx.Document.GetPoint(id) is { } pt)
+                    {
+                        pt.X = x;
+                        pt.Y = y;
+                    }
+                }
+                ctx.Session.Recompute();
+            }
+            _draggingPointId = null;
+            _preDragPositions = null;
+            ctx.DocumentMutated();
+            ctx.Invalidate();
+            return true;
+        }
+
+        if (_isBoxSelecting)
+        {
+            _isBoxSelecting = false;
+            ctx.Invalidate();
+            return true;
+        }
+
+        if (ctx.SelectedEntityIds.Count > 0 || ctx.SelectedConstraintIds.Count > 0)
+        {
+            ctx.SelectedEntityIds.Clear();
+            ctx.SelectedConstraintIds.Clear();
+            ctx.DocumentMutated();
+            ctx.Invalidate();
+            return true;
+        }
+
+        return false;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

@@ -230,4 +230,64 @@ public class MainWindowViewModelTests
                 overlay);
         });
     }
+
+    [Fact]
+    public void BidirectionalConstraintSelection_AndSteppedEscape_WorkEndToEnd()
+    {
+        var vm = new MainWindowViewModel();
+        Guid layerId = vm.ActiveTab.ActiveLayerId;
+
+        var p0 = new PointEntity { LayerId = layerId, X = 0, Y = 0 };
+        var p1 = new PointEntity { LayerId = layerId, X = 60, Y = 0 };
+        var line = new LineEntity { LayerId = layerId, StartPointId = p0.Id, EndPointId = p1.Id };
+        vm.ActiveTab.Session.History.Execute(new AddEntitiesCommand([p0, p1, line]));
+
+        vm.ActiveTab.SelectedEntityIds.Add(line.Id);
+        vm.ToolHud.DimensionExpression = "60 mm";
+        vm.ConstraintsInspector.ApplyConstraintCommand.Execute("Distance");
+        ConstraintItemViewModel dimItem = vm.ConstraintsInspector.ActiveConstraints.Single();
+
+        // List -> Drawing highlight sync
+        vm.ConstraintsInspector.SelectedConstraint = dimItem;
+        vm.ActiveTab.SelectedConstraintIds.ShouldContain(dimItem.Id);
+        vm.CurrentRenderOptions.SelectedConstraintIds.ShouldContain(dimItem.Id);
+        vm.CurrentRenderOptions.HighlightedEntityIds.ShouldContain(p0.Id);
+        vm.CurrentRenderOptions.HighlightedEntityIds.ShouldContain(p1.Id);
+
+        // Stepped Esc #1 clears constraint selection on SelectTool
+        vm.HandleEscapeCommand.Execute(null);
+        vm.ActiveTab.SelectedConstraintIds.ShouldBeEmpty();
+        vm.ConstraintsInspector.SelectedConstraint.ShouldBeNull();
+
+        // Drawing click -> Inspector list sync
+        DimensionVisualLayout dimLayout = ConstraintVisualLayout
+            .ComputeDimensionLayouts(
+                vm.CurrentDocument,
+                vm.CurrentSolveResult,
+                vm.ActiveTab.Camera,
+                vm.ActiveTab.ToolContext.ViewportWidth,
+                vm.ActiveTab.ToolContext.ViewportHeight)
+            .Single(d => d.Constraint.Id == dimItem.Id);
+        var clickScreen = new Vec2(dimLayout.LabelLeft + dimLayout.LabelWidth * 0.5, dimLayout.LabelTop + dimLayout.LabelHeight * 0.5);
+        vm.ActiveTab.Tools.OnPointerDown(new ToolPointerEvent(clickScreen, Vec2.Zero, ToolMouseButton.Left, ToolModifiers.None));
+        vm.RefreshFromActiveTab();
+        vm.ConstraintsInspector.SelectedConstraint?.Id.ShouldBe(dimItem.Id);
+
+        // Stepped Esc on LineTool: QuickMenu -> Cancel Line Segment -> Exit to Select
+        vm.SelectToolCommand.Execute("line");
+        vm.ActiveTab.Tools.OnPointerDown(new ToolPointerEvent(Vec2.Zero, Vec2.Zero, ToolMouseButton.Left, ToolModifiers.Control));
+        vm.ToggleQuickMenuCommand.Execute(null);
+        vm.IsQuickMenuOpen.ShouldBeTrue();
+
+        vm.HandleEscapeCommand.Execute(null);
+        vm.IsQuickMenuOpen.ShouldBeFalse();
+        vm.ActiveToolId.ShouldBe("line");
+
+        vm.HandleEscapeCommand.Execute(null);
+        vm.ActiveTab.ToolContext.Hud.IsActive.ShouldBeFalse();
+        vm.ActiveToolId.ShouldBe("line");
+
+        vm.HandleEscapeCommand.Execute(null);
+        vm.ActiveToolId.ShouldBe("select");
+    }
 }

@@ -53,5 +53,16 @@ public sealed class ToolManager
         ActiveTool?.OnKeyDown(e, Context);
     }
 
+    public bool HandleEscape()
+    {
+        if (ActiveTool is null) return false;
+        bool handled = ActiveTool.TryHandleEscape(Context);
+        if (handled)
+        {
+            Context.Invalidate();
+        }
+        return handled;
+    }
+
     public void RenderOverlay(IRenderOverlay overlay) => ActiveTool?.RenderOverlay(overlay, Context);
 }

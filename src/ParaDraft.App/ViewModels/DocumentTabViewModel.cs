@@ -66,5 +66,6 @@ public sealed partial class DocumentTabViewModel : ObservableObject
     }
 
     public HashSet<Guid> SelectedEntityIds => ToolContext.SelectedEntityIds;
+    public HashSet<Guid> SelectedConstraintIds => ToolContext.SelectedConstraintIds;
     public HashSet<Guid> HighlightedEntityIds { get; } = [];
 }

@@ -111,6 +111,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     void IWorkspaceHost.SetStatus(string message) => StatusMessage = message;
     void IWorkspaceHost.SelectTool(string toolId) => ActiveToolId = toolId;
     void IWorkspaceHost.InvalidateViewport() => _viewport?.InvalidateViewport();
+    void IWorkspaceHost.UpdateRenderOptions() => UpdateRenderOptions();
     void IWorkspaceHost.FocusViewport() => _viewport?.FocusViewport();
     void IWorkspaceHost.SyncHud() => ToolHud.SyncHudFromActiveTab();
 
@@ -413,6 +414,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     private void CloseQuickMenu() => IsQuickMenuOpen = false;
 
     [RelayCommand]
+    private void HandleEscape()
+    {
+        if (CommandPalette.IsOpen)
+        {
+            CommandPalette.IsOpen = false;
+            return;
+        }
+
+        if (IsQuickMenuOpen)
+        {
+            IsQuickMenuOpen = false;
+            return;
+        }
+
+        if (ToolHud.ClosePatternPanels())
+        {
+            return;
+        }
+
+        if (ActiveTab.Tools.HandleEscape())
+        {
+            ToolHud.SyncHudFromActiveTab();
+            RefreshFromActiveTab();
+            _viewport?.InvalidateViewport();
+            return;
+        }
+
+        if (!string.Equals(ActiveToolId, "select", StringComparison.OrdinalIgnoreCase))
+        {
+            ActiveToolId = "select";
+            _viewport?.FocusViewport();
+        }
+    }
+
+    [RelayCommand]
     private void SelectToolFromQuickMenu(string toolId)
     {
         ActiveToolId = toolId;
@@ -544,6 +580,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     public void UpdateRenderOptions()
     {
+        var highlighted = new HashSet<Guid>(ActiveTab.HighlightedEntityIds);
+        if (ActiveTab.SelectedConstraintIds.Count > 0)
+        {
+            foreach (ConstraintDefinition c in CurrentDocument.Constraints)
+            {
+                if (ActiveTab.SelectedConstraintIds.Contains(c.Id))
+                {
+                    foreach (Guid eid in c.EntityIds)
+                    {
+                        highlighted.Add(eid);
+                    }
+                }
+            }
+        }
+
         CurrentRenderOptions = new RenderOptions
         {
             Theme = RenderTheme.Dark,
@@ -554,7 +605,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
             ShowPoints = !IsCamView,
             SelectedEntityIds = new HashSet<Guid>(ActiveTab.SelectedEntityIds),
             HoveredEntityId = ActiveTab.ToolContext.HoveredEntityId,
-            HighlightedEntityIds = new HashSet<Guid>(ActiveTab.HighlightedEntityIds)
+            HighlightedEntityIds = highlighted,
+            SelectedConstraintIds = new HashSet<Guid>(ActiveTab.SelectedConstraintIds),
+            HoveredConstraintId = ActiveTab.ToolContext.HoveredConstraintId
         };
     }
 

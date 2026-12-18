@@ -70,7 +70,7 @@ public sealed class FilletTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _firstLineId = null;
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -94,6 +94,16 @@ public sealed class FilletTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_firstLineId.HasValue) return false;
+        _firstLineId = null;
+        ctx.SelectedEntityIds.Clear();
+        ctx.DocumentMutated();
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)
@@ -215,9 +225,19 @@ public sealed class ChamferTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _firstLineId = null;
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_firstLineId.HasValue) return false;
+        _firstLineId = null;
+        ctx.SelectedEntityIds.Clear();
+        ctx.DocumentMutated();
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx) { }

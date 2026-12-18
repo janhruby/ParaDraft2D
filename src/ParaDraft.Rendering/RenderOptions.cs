@@ -11,4 +11,6 @@ public sealed record RenderOptions
     public IReadOnlySet<Guid> SelectedEntityIds { get; init; } = new HashSet<Guid>();
     public Guid? HoveredEntityId { get; init; }
     public IReadOnlySet<Guid> HighlightedEntityIds { get; init; } = new HashSet<Guid>();
+    public IReadOnlySet<Guid> SelectedConstraintIds { get; init; } = new HashSet<Guid>();
+    public Guid? HoveredConstraintId { get; init; }
 }

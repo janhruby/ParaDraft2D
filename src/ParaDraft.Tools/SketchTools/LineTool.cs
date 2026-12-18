@@ -87,7 +87,7 @@ public sealed class LineTool : ITool
     {
         if (e.Key == "Escape")
         {
-            ResetChain(ctx);
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -101,6 +101,14 @@ public sealed class LineTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_hasStart) return false;
+        ResetChain(ctx);
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

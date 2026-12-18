@@ -59,10 +59,10 @@ public static partial class SkiaViewportRenderer
         {
             if (options.ShowConstraintBadges)
             {
-                DrawConstraintBadges(canvas, width, height, document, camera, theme, layersById);
+                DrawConstraintBadges(canvas, width, height, document, camera, theme, options);
             }
 
-            DrawDimensions(canvas, width, height, document, solveResult, camera, theme);
+            DrawDimensions(canvas, width, height, document, solveResult, camera, theme, options);
             DrawNonConstraintAnnotations(canvas, width, height, document, camera, theme, layersById);
         }
 

@@ -59,7 +59,7 @@ public sealed class RegularPolygonTool : ITool
     {
         if (e.Key == "Escape")
         {
-            Reset(ctx);
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
         else if (e.Key is "OemPlus" or "Add" or "Up")
@@ -77,6 +77,14 @@ public sealed class RegularPolygonTool : ITool
             Circumscribed = !Circumscribed;
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_hasCenter) return false;
+        Reset(ctx);
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
              x:Class="ParaDraft.App.App"
              RequestedThemeVariant="Dark">
   <Application.Styles>
@@ -7,7 +8,7 @@
 
     <Style Selector="Button.cad-tool">
       <Setter Property="Padding" Value="6,4" />
-      <Setter Property="Margin" Value="0,0,3,2" />
+      <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="MinWidth" Value="42" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Background" Value="Transparent" />
@@ -40,7 +41,7 @@
 
     <Style Selector="ToggleButton.cad-tool">
       <Setter Property="Padding" Value="6,4" />
-      <Setter Property="Margin" Value="0,0,3,2" />
+      <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="MinWidth" Value="42" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Background" Value="Transparent" />
@@ -65,6 +66,87 @@
       <Setter Property="MinWidth" Value="0" />
     </Style>
 
+    <!-- Ribbon color-coded groups -->
+    <Style Selector="Border.ribbon-group">
+      <Setter Property="Background" Value="#141923" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="5,3,5,4" />
+      <Setter Property="Margin" Value="0,0,6,2" />
+    </Style>
+
+    <Style Selector="TextBlock.ribbon-group-title">
+      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="3,0,0,2" />
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+
+    <!-- Drawing (Sky Cyan #38BDF8) -->
+    <Style Selector="Border.ribbon-group.group-drawing">
+      <Setter Property="BorderBrush" Value="#2238BDF8" />
+      <Setter Property="BorderThickness" Value="1,2,1,1" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-drawing ctrl|CadIcon">
+      <Setter Property="AccentBrush" Value="#38BDF8" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-drawing Button.cad-tool.active-tool">
+      <Setter Property="Background" Value="#17344A" />
+      <Setter Property="BorderBrush" Value="#38BDF8" />
+    </Style>
+
+    <!-- Tools (Amber #F59E0B) -->
+    <Style Selector="Border.ribbon-group.group-tools">
+      <Setter Property="BorderBrush" Value="#44F59E0B" />
+      <Setter Property="BorderThickness" Value="1,2,1,1" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-tools ctrl|CadIcon">
+      <Setter Property="AccentBrush" Value="#F59E0B" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-tools Button.cad-tool.active-tool">
+      <Setter Property="Background" Value="#3D2B10" />
+      <Setter Property="BorderBrush" Value="#F59E0B" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-tools ToggleButton.cad-tool:checked">
+      <Setter Property="Background" Value="#3D2B10" />
+      <Setter Property="BorderBrush" Value="#F59E0B" />
+    </Style>
+
+    <!-- Constraints (Emerald #10B981) -->
+    <Style Selector="Border.ribbon-group.group-constraints">
+      <Setter Property="BorderBrush" Value="#4410B981" />
+      <Setter Property="BorderThickness" Value="1,2,1,1" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-constraints ctrl|CadIcon">
+      <Setter Property="AccentBrush" Value="#10B981" />
+    </Style>
+
+    <!-- Dimensions (Violet #A78BFA) -->
+    <Style Selector="Border.ribbon-group.group-dimensions">
+      <Setter Property="BorderBrush" Value="#44A78BFA" />
+      <Setter Property="BorderThickness" Value="1,2,1,1" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-dimensions ctrl|CadIcon">
+      <Setter Property="AccentBrush" Value="#A78BFA" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-dimensions Button.cad-tool.active-tool">
+      <Setter Property="Background" Value="#2E234D" />
+      <Setter Property="BorderBrush" Value="#A78BFA" />
+    </Style>
+
+    <!-- Annotations (Rose #FB7185) -->
+    <Style Selector="Border.ribbon-group.group-annotations">
+      <Setter Property="BorderBrush" Value="#44FB7185" />
+      <Setter Property="BorderThickness" Value="1,2,1,1" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-annotations ctrl|CadIcon">
+      <Setter Property="AccentBrush" Value="#FB7185" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-annotations Button.cad-tool.active-tool">
+      <Setter Property="Background" Value="#451D2B" />
+      <Setter Property="BorderBrush" Value="#FB7185" />
+    </Style>
+
+    <!-- Window chrome document tabs & compact menu -->
     <Style Selector="Border.doc-tab">
       <Setter Property="Background" Value="#171B24" />
       <Setter Property="BorderBrush" Value="#272D38" />

@@ -78,7 +78,7 @@ public sealed class CenterStartEndArcTool : ITool
     {
         if (e.Key == "Escape")
         {
-            Reset(ctx);
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -104,6 +104,27 @@ public sealed class CenterStartEndArcTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_step == 2)
+        {
+            _step = 1;
+            _startSnap = null;
+            ctx.Hud.Configure(("Radius", ExpressionUnitKind.Length));
+            ctx.Invalidate();
+            return true;
+        }
+
+        if (_step == 1)
+        {
+            Reset(ctx);
+            ctx.Invalidate();
+            return true;
+        }
+
+        return false;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

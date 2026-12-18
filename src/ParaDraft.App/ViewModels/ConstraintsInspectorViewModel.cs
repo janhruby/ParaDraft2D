@@ -14,6 +14,7 @@ public sealed partial class ConstraintsInspectorViewModel : ObservableObject
 {
     private readonly IWorkspaceHost _host;
     private readonly ToolHudViewModel _toolHud;
+    private bool _isRefreshing;
 
     internal ConstraintsInspectorViewModel(IWorkspaceHost host, ToolHudViewModel toolHud)
     {
@@ -39,40 +40,67 @@ public sealed partial class ConstraintsInspectorViewModel : ObservableObject
     [ObservableProperty] private double _dimLowerTolMm;
     [ObservableProperty] private bool _dimShowExpressionName;
 
-    partial void OnSelectedConstraintChanged(ConstraintItemViewModel? value) => LoadSelectedConstraint();
+    partial void OnSelectedConstraintChanged(ConstraintItemViewModel? value)
+    {
+        LoadSelectedConstraint();
+        if (_isRefreshing || _host.ActiveTab is null) return;
+
+        _host.ActiveTab.SelectedConstraintIds.Clear();
+        if (value is not null)
+        {
+            _host.ActiveTab.SelectedConstraintIds.Add(value.Id);
+        }
+
+        _host.UpdateRenderOptions();
+        _host.InvalidateViewport();
+    }
 
     public void Refresh()
     {
-        CadDocument doc = _host.CurrentDocument;
-        SolveResult? res = _host.ActiveTab.Session.LastSolveResult;
-        Guid? prevConstraintId = SelectedConstraint?.Id;
-
-        var conflictIds = res?.ConflictingConstraintIds.ToHashSet() ?? [];
-        var redundantIds = res?.RedundantConstraintIds.ToHashSet() ?? [];
-        ActiveConstraints.Clear();
-        foreach (ConstraintDefinition c in doc.Constraints)
+        _isRefreshing = true;
+        try
         {
-            string formatted = c.IsDimensional
-                ? DimensionFormatter.Format(c, doc, res)
-                : c.Kind.ToString();
-            string summary = c.IsDimensional
-                ? $"{c.Kind}: {formatted}{(c.IsDriving ? "" : " (Ref)")}"
-                : $"{c.Kind} ({c.EntityIds.Count})";
+            CadDocument doc = _host.CurrentDocument;
+            SolveResult? res = _host.ActiveTab.Session.LastSolveResult;
+            Guid? activeSelectedId = _host.ActiveTab.SelectedConstraintIds.Count > 0
+                ? _host.ActiveTab.SelectedConstraintIds.First()
+                : null;
 
-            ActiveConstraints.Add(new ConstraintItemViewModel
+            var conflictIds = res?.ConflictingConstraintIds.ToHashSet() ?? [];
+            var redundantIds = res?.RedundantConstraintIds.ToHashSet() ?? [];
+            ActiveConstraints.Clear();
+            foreach (ConstraintDefinition c in doc.Constraints)
             {
-                Id = c.Id,
-                Kind = c.Kind.ToString(),
-                Summary = summary,
-                Expression = c.Expression,
-                MeasuredDisplay = formatted,
-                IsDimensional = c.IsDimensional,
-                IsDriving = c.IsDriving,
-                IsConflicting = conflictIds.Contains(c.Id),
-                IsRedundant = redundantIds.Contains(c.Id)
-            });
+                string formatted = c.IsDimensional
+                    ? DimensionFormatter.Format(c, doc, res)
+                    : c.Kind.ToString();
+                string summary = c.IsDimensional
+                    ? $"{c.Kind}: {formatted}{(c.IsDriving ? "" : " (Ref)")}"
+                    : $"{c.Kind} ({c.EntityIds.Count})";
+
+                ActiveConstraints.Add(new ConstraintItemViewModel
+                {
+                    Id = c.Id,
+                    Kind = c.Kind.ToString(),
+                    Summary = summary,
+                    Expression = c.Expression,
+                    MeasuredDisplay = formatted,
+                    IsDimensional = c.IsDimensional,
+                    IsDriving = c.IsDriving,
+                    IsConflicting = conflictIds.Contains(c.Id),
+                    IsRedundant = redundantIds.Contains(c.Id)
+                });
+            }
+
+            SelectedConstraint = activeSelectedId is { } id
+                ? ActiveConstraints.FirstOrDefault(c => c.Id == id)
+                : null;
+            LoadSelectedConstraint();
         }
-        SelectedConstraint = ActiveConstraints.FirstOrDefault(c => c.Id == prevConstraintId);
+        finally
+        {
+            _isRefreshing = false;
+        }
     }
 
     [RelayCommand]

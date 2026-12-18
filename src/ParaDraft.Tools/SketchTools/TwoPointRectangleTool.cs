@@ -55,7 +55,7 @@ public sealed class TwoPointRectangleTool : ITool
     {
         if (e.Key == "Escape")
         {
-            Reset(ctx);
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -69,6 +69,14 @@ public sealed class TwoPointRectangleTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_hasFirst) return false;
+        Reset(ctx);
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

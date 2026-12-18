@@ -14,41 +14,38 @@ public static partial class SkiaViewportRenderer
         CadDocument doc,
         CameraState camera,
         RenderTheme theme,
-        Dictionary<Guid, Layer> layersById)
+        RenderOptions options)
     {
         using var font = new SKFont { Size = 10f };
         using var bgPaint = new SKPaint { Color = theme.BadgeBackground, Style = SKPaintStyle.Fill, IsAntialias = true };
+        using var selectedBgPaint = new SKPaint { Color = new SKColor(0x1B, 0x3B, 0x5A, 0xEA), Style = SKPaintStyle.Fill, IsAntialias = true };
+        using var borderPaint = new SKPaint { Style = SKPaintStyle.Stroke, IsAntialias = true };
         using var textPaint = new SKPaint { Color = theme.BadgeText, IsAntialias = true };
+        using var selectedTextPaint = new SKPaint { Color = SKColors.White, IsAntialias = true };
 
-        foreach (ConstraintDefinition c in doc.Constraints)
+        List<ConstraintBadgePlacement> badges = ConstraintVisualLayout.ComputeBadgePlacements(doc, camera, width, height);
+        foreach (ConstraintBadgePlacement b in badges)
         {
-            if (c.IsDimensional || c.EntityIds.Count == 0) continue;
+            bool isSelected = options.SelectedConstraintIds.Contains(b.Constraint.Id);
+            bool isHovered = options.HoveredConstraintId == b.Constraint.Id;
 
-            string? glyph = c.Kind switch
+            var rect = SKRect.Create((float)b.Left, (float)b.Top, (float)b.Width, (float)b.Height);
+            canvas.DrawRoundRect(rect, 3f, 3f, isSelected ? selectedBgPaint : bgPaint);
+
+            if (isSelected || isHovered)
             {
-                ConstraintKind.Horizontal => "H",
-                ConstraintKind.Vertical => "V",
-                ConstraintKind.Parallel => "||",
-                ConstraintKind.Perpendicular => "⊥",
-                ConstraintKind.Tangent => "T",
-                ConstraintKind.Equal => "=",
-                ConstraintKind.Concentric => "◎",
-                ConstraintKind.Midpoint => "M",
-                ConstraintKind.Symmetric => "S",
-                ConstraintKind.Fix => "Fix",
-                _ => null
-            };
-            if (glyph is null) continue;
+                borderPaint.Color = isSelected ? theme.Selected : theme.Hovered;
+                borderPaint.StrokeWidth = isSelected ? 1.8f : 1.2f;
+                canvas.DrawRoundRect(rect, 3f, 3f, borderPaint);
+            }
 
-            SketchEntity? primary = doc.GetEntity(c.EntityIds[0]);
-            if (primary is null) continue;
-            if (layersById.TryGetValue(primary.LayerId, out Layer? layer) && !layer.IsVisible) continue;
-
-            Vec2 anchor = GetEntityAnchor(doc, primary);
-            Vec2 s = camera.WorldToScreen(anchor, width, height);
-            var rect = SKRect.Create((float)s.X + 4f, (float)s.Y - 18f, glyph.Length * 7f + 8f, 15f);
-            canvas.DrawRoundRect(rect, 3f, 3f, bgPaint);
-            canvas.DrawText(glyph, rect.Left + 4f, rect.Bottom - 3.5f, SKTextAlign.Left, font, textPaint);
+            canvas.DrawText(
+                b.Glyph,
+                rect.Left + 4f,
+                rect.Bottom - 3.5f,
+                SKTextAlign.Left,
+                font,
+                isSelected ? selectedTextPaint : textPaint);
         }
     }
 
@@ -59,40 +56,54 @@ public static partial class SkiaViewportRenderer
         CadDocument doc,
         SolveResult? solveResult,
         CameraState camera,
-        RenderTheme theme)
+        RenderTheme theme,
+        RenderOptions options)
     {
         using var font = new SKFont { Size = 11.5f };
-        using var linePaint = new SKPaint { Color = theme.DimensionColor.WithAlpha(190), StrokeWidth = 1f, IsAntialias = true };
-        using var textPaint = new SKPaint { Color = theme.DimensionColor, IsAntialias = true };
+        using var linePaint = new SKPaint { IsAntialias = true };
+        using var textPaint = new SKPaint { IsAntialias = true };
+        using var highlightBg = new SKPaint { Style = SKPaintStyle.Fill, IsAntialias = true };
+        using var highlightBorder = new SKPaint { Style = SKPaintStyle.Stroke, IsAntialias = true };
 
-        foreach (ConstraintDefinition c in doc.Constraints)
+        List<DimensionVisualLayout> dims = ConstraintVisualLayout.ComputeDimensionLayouts(doc, solveResult, camera, width, height);
+        foreach (DimensionVisualLayout d in dims)
         {
-            if (!c.IsDimensional || c.EntityIds.Count == 0) continue;
+            bool isSelected = options.SelectedConstraintIds.Contains(d.Constraint.Id);
+            bool isHovered = options.HoveredConstraintId == d.Constraint.Id;
 
-            if (c.EntityIds.Count >= 2 &&
-                doc.GetPoint(c.EntityIds[0]) is { } p1 &&
-                doc.GetPoint(c.EntityIds[1]) is { } p2)
+            SKColor color = isSelected
+                ? theme.Selected
+                : isHovered
+                    ? theme.Hovered
+                    : theme.DimensionColor;
+
+            linePaint.Color = isSelected || isHovered ? color : color.WithAlpha(190);
+            linePaint.StrokeWidth = isSelected ? 2.0f : isHovered ? 1.5f : 1.0f;
+
+            if (d.Ext1StartScreen is { } s1 &&
+                d.Ext2StartScreen is { } s2 &&
+                d.DimLineStartScreen is { } d1 &&
+                d.DimLineEndScreen is { } d2)
             {
-                Vec2 w1 = new(p1.X, p1.Y);
-                Vec2 w2 = new(p2.X, p2.Y);
-                Vec2 s1 = camera.WorldToScreen(w1, width, height);
-                Vec2 s2 = camera.WorldToScreen(w2, width, height);
-                Vec2 offsetDir = (w2 - w1).Normalized().Perpendicular();
-                Vec2 off = new(c.LabelOffsetX, c.LabelOffsetY);
-                if (off.LengthSquared < 1e-6) off = offsetDir * 6.0 / Math.Max(camera.ZoomPxPerMm, 0.1);
-                Vec2 d1 = camera.WorldToScreen(w1 + off, width, height);
-                Vec2 d2 = camera.WorldToScreen(w2 + off, width, height);
                 canvas.DrawLine((float)s1.X, (float)s1.Y, (float)d1.X, (float)d1.Y, linePaint);
                 canvas.DrawLine((float)s2.X, (float)s2.Y, (float)d2.X, (float)d2.Y, linePaint);
                 canvas.DrawLine((float)d1.X, (float)d1.Y, (float)d2.X, (float)d2.Y, linePaint);
             }
 
-            Vec2 midWorld = GetDimensionMidpoint(doc, c);
-            Vec2 labelWorld = new(midWorld.X + c.LabelOffsetX, midWorld.Y + c.LabelOffsetY + 6.0 / Math.Max(camera.ZoomPxPerMm, 0.1));
-            Vec2 sLabel = camera.WorldToScreen(labelWorld, width, height);
+            if (isSelected || isHovered)
+            {
+                var pill = SKRect.Create((float)d.LabelLeft, (float)d.LabelTop, (float)d.LabelWidth, (float)d.LabelHeight);
+                highlightBg.Color = isSelected
+                    ? new SKColor(0x1B, 0x3B, 0x5A, 0xEB)
+                    : theme.BadgeBackground;
+                highlightBorder.Color = color;
+                highlightBorder.StrokeWidth = isSelected ? 1.6f : 1.1f;
+                canvas.DrawRoundRect(pill, 4f, 4f, highlightBg);
+                canvas.DrawRoundRect(pill, 4f, 4f, highlightBorder);
+            }
 
-            string formatted = DimensionFormatter.Format(c, doc, solveResult);
-            canvas.DrawText(formatted, (float)sLabel.X, (float)sLabel.Y, SKTextAlign.Center, font, textPaint);
+            textPaint.Color = isSelected ? SKColors.White : color;
+            canvas.DrawText(d.FormattedText, (float)d.LabelScreen.X, (float)d.LabelScreen.Y, SKTextAlign.Center, font, textPaint);
         }
     }
 
@@ -293,29 +304,5 @@ public static partial class SkiaViewportRenderer
         Vec2 sa = camera.WorldToScreen(midA - dir * cl.ExtensionMm, width, height);
         Vec2 sb = camera.WorldToScreen(midB + dir * cl.ExtensionMm, width, height);
         canvas.DrawLine((float)sa.X, (float)sa.Y, (float)sb.X, (float)sb.Y, centerPaint);
-    }
-
-    private static Vec2 GetEntityAnchor(CadDocument doc, SketchEntity entity) => entity switch
-    {
-        PointEntity p => new Vec2(p.X, p.Y),
-        LineEntity l when doc.GetPoint(l.StartPointId) is { } a && doc.GetPoint(l.EndPointId) is { } b =>
-            Vec2.Lerp(new Vec2(a.X, a.Y), new Vec2(b.X, b.Y), 0.5),
-        CircleEntity c when doc.GetPoint(c.CenterPointId) is { } cp =>
-            new Vec2(cp.X + c.Radius, cp.Y),
-        ArcEntity a when doc.GetPoint(a.StartPointId) is { } sp && doc.GetPoint(a.EndPointId) is { } ep =>
-            Vec2.Lerp(new Vec2(sp.X, sp.Y), new Vec2(ep.X, ep.Y), 0.5),
-        _ => Vec2.Zero
-    };
-
-    private static Vec2 GetDimensionMidpoint(CadDocument doc, ConstraintDefinition c)
-    {
-        if (c.EntityIds.Count >= 2 &&
-            doc.GetPoint(c.EntityIds[0]) is { } p1 &&
-            doc.GetPoint(c.EntityIds[1]) is { } p2)
-        {
-            return Vec2.Lerp(new Vec2(p1.X, p1.Y), new Vec2(p2.X, p2.Y), 0.5);
-        }
-        SketchEntity? first = doc.GetEntity(c.EntityIds[0]);
-        return first is not null ? GetEntityAnchor(doc, first) : Vec2.Zero;
     }
 }

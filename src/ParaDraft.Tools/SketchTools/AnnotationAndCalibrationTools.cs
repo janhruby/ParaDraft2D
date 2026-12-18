@@ -118,9 +118,18 @@ public sealed class LeaderCalloutTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _anchor = null;
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_anchor.HasValue) return false;
+        _anchor = null;
+        _targetEntityId = null;
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)
@@ -251,7 +260,7 @@ public sealed class CalibrateImageTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _pointA = null;
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -263,6 +272,14 @@ public sealed class CalibrateImageTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_pointA.HasValue) return false;
+        _pointA = null;
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

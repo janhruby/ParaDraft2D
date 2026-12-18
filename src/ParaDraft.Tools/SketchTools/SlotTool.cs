@@ -61,9 +61,29 @@ public sealed class SlotTool : ITool
     {
         if (e.Key == "Escape")
         {
-            Reset(ctx);
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_step == 2)
+        {
+            _step = 1;
+            _c2Snap = null;
+            ctx.Invalidate();
+            return true;
+        }
+
+        if (_step == 1)
+        {
+            Reset(ctx);
+            ctx.Invalidate();
+            return true;
+        }
+
+        return false;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

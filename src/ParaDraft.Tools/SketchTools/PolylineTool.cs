@@ -65,9 +65,17 @@ public sealed class PolylineTool : ITool
         }
         else if (e.Key == "Escape")
         {
-            _vertices.Clear();
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_vertices.Count == 0) return false;
+        _vertices.Clear();
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

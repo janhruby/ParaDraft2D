@@ -92,7 +92,7 @@ public sealed class DimensionTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _pickedIds.Clear();
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -109,6 +109,14 @@ public sealed class DimensionTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_pickedIds.Count == 0) return false;
+        _pickedIds.RemoveAt(_pickedIds.Count - 1);
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)

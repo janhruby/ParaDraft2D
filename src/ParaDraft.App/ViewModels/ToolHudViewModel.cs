@@ -223,6 +223,15 @@ public sealed partial class ToolHudViewModel : ObservableObject
         _host.FocusViewport();
     }
 
+    public bool ClosePatternPanels()
+    {
+        if (!IsLinearPatternOpen && !IsCircularPatternOpen) return false;
+        IsLinearPatternOpen = false;
+        IsCircularPatternOpen = false;
+        UpdateToolFlagsAndHints();
+        return true;
+    }
+
     [RelayCommand]
     public void ToggleLinearPattern()
     {

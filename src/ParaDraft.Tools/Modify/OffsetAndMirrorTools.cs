@@ -95,7 +95,7 @@ public sealed class OffsetTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _targetEntityId = null;
+            TryHandleEscape(ctx);
             ctx.Invalidate();
             return;
         }
@@ -108,6 +108,14 @@ public sealed class OffsetTool : ITool
             }
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (!_targetEntityId.HasValue) return false;
+        _targetEntityId = null;
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)
@@ -224,9 +232,19 @@ public sealed class MirrorTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _sourceIds.Clear();
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_sourceIds.Count == 0) return false;
+        _sourceIds.Clear();
+        ctx.SelectedEntityIds.Clear();
+        ctx.DocumentMutated();
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx) { }

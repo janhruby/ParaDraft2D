@@ -12,6 +12,7 @@ internal interface IWorkspaceHost
     void SetStatus(string message);
     void SelectTool(string toolId);
     void InvalidateViewport();
+    void UpdateRenderOptions();
     void FocusViewport();
     void SyncHud();
 }

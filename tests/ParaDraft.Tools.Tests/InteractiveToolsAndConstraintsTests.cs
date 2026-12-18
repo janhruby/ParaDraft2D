@@ -115,4 +115,86 @@ public class InteractiveToolsAndConstraintsTests
         hud.Fields[0].HasError.ShouldBeTrue();
         hud.Fields[0].FormatBadge(DisplayUnit.Millimeters).ShouldStartWith("!");
     }
+
+    [Fact]
+    public void ConstraintAndDimensionSelection_ViaSelectTool_AndDeleteWorks()
+    {
+        DocumentSession session = CreateSession();
+        var ctx = new ToolContext(session)
+        {
+            ViewportWidth = 800,
+            ViewportHeight = 600,
+            Camera = new CameraState(25.0, 0.0, 4.0)
+        };
+        ToolManager tools = ToolRegistry.CreateDefaultManager(ctx);
+        Guid layerId = session.Document.Layers[0].Id;
+
+        var p1 = new PointEntity { LayerId = layerId, X = 0, Y = 0 };
+        var p2 = new PointEntity { LayerId = layerId, X = 50, Y = 0 };
+        var l1 = new LineEntity { LayerId = layerId, StartPointId = p1.Id, EndPointId = p2.Id };
+        session.History.Execute(new AddEntitiesCommand([p1, p2, l1]));
+
+        ConstraintHelper.ApplyConstraint(session, [l1.Id], ConstraintKind.Horizontal).Succeeded.ShouldBeTrue();
+        ConstraintHelper.ApplyConstraint(session, [p1.Id, p2.Id], ConstraintKind.Distance, "50 mm").Succeeded.ShouldBeTrue();
+
+        ConstraintDefinition horiz = session.Document.Constraints.Single(c => c.Kind == ConstraintKind.Horizontal);
+        ConstraintDefinition dist = session.Document.Constraints.Single(c => c.Kind == ConstraintKind.Distance);
+
+        DimensionVisualLayout dimLayout = ConstraintVisualLayout
+            .ComputeDimensionLayouts(session.Document, session.LastSolveResult, ctx.Camera, ctx.ViewportWidth, ctx.ViewportHeight)
+            .Single(d => d.Constraint.Id == dist.Id);
+        Vec2 dimClickScreen = new(dimLayout.LabelLeft + dimLayout.LabelWidth * 0.5, dimLayout.LabelTop + dimLayout.LabelHeight * 0.5);
+
+        tools.Activate("select").ShouldBeTrue();
+        tools.OnPointerDown(new ToolPointerEvent(dimClickScreen, Vec2.Zero, ToolMouseButton.Left, ToolModifiers.None));
+        ctx.SelectedConstraintIds.ShouldContain(dist.Id);
+        ctx.SelectedEntityIds.ShouldBeEmpty();
+
+        ConstraintBadgePlacement badge = ConstraintVisualLayout
+            .ComputeBadgePlacements(session.Document, ctx.Camera, ctx.ViewportWidth, ctx.ViewportHeight)
+            .Single(b => b.Constraint.Id == horiz.Id);
+        Vec2 badgeClickScreen = new(badge.Left + badge.Width * 0.5, badge.Top + badge.Height * 0.5);
+
+        tools.OnPointerDown(new ToolPointerEvent(badgeClickScreen, Vec2.Zero, ToolMouseButton.Left, ToolModifiers.None));
+        ctx.SelectedConstraintIds.ShouldBe([horiz.Id]);
+
+        tools.OnKeyDown(new ToolKeyEvent("Delete"));
+        session.Document.Constraints.Any(c => c.Id == horiz.Id).ShouldBeFalse();
+        ctx.SelectedConstraintIds.ShouldBeEmpty();
+
+        session.History.Undo().ShouldBeTrue();
+        session.Document.Constraints.Any(c => c.Id == horiz.Id).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SteppedEscape_InMultiStepTools_CancelsOneStepAtATime()
+    {
+        DocumentSession session = CreateSession();
+        var ctx = new ToolContext(session);
+        ToolManager tools = ToolRegistry.CreateDefaultManager(ctx);
+
+        // LineTool: Esc #1 resets in-progress line; Esc #2 returns false (ready to switch to select)
+        tools.Activate("line").ShouldBeTrue();
+        tools.OnPointerDown(new ToolPointerEvent(Vec2.Zero, new Vec2(0, 0), ToolMouseButton.Left, ToolModifiers.Control));
+        ctx.Hud.IsActive.ShouldBeTrue();
+        tools.HandleEscape().ShouldBeTrue();
+        ctx.Hud.IsActive.ShouldBeFalse();
+        tools.HandleEscape().ShouldBeFalse();
+
+        // ThreePointArcTool: 2 points picked -> Esc #1 pops point #2 -> Esc #2 pops point #1 -> Esc #3 returns false
+        tools.Activate("arc3pt").ShouldBeTrue();
+        tools.OnPointerDown(new ToolPointerEvent(Vec2.Zero, new Vec2(10, 0), ToolMouseButton.Left, ToolModifiers.Control));
+        tools.OnPointerDown(new ToolPointerEvent(Vec2.Zero, new Vec2(30, 0), ToolMouseButton.Left, ToolModifiers.Control));
+        tools.HandleEscape().ShouldBeTrue();
+        tools.HandleEscape().ShouldBeTrue();
+        tools.HandleEscape().ShouldBeFalse();
+
+        // SelectTool: clears selection first, then returns false
+        tools.Activate("select").ShouldBeTrue();
+        Guid originId = session.Document.Entities.OfType<PointEntity>().First().Id;
+        ctx.SelectedEntityIds.Add(originId);
+        tools.HandleEscape().ShouldBeTrue();
+        ctx.SelectedEntityIds.ShouldBeEmpty();
+        tools.HandleEscape().ShouldBeFalse();
+    }
 }

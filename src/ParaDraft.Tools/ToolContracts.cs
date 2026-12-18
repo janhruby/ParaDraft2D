@@ -52,6 +52,8 @@ public sealed class ToolContext
     public bool IsConstructionMode { get; set; }
     public HashSet<Guid> SelectedEntityIds { get; } = [];
     public Guid? HoveredEntityId { get; set; }
+    public HashSet<Guid> SelectedConstraintIds { get; } = [];
+    public Guid? HoveredConstraintId { get; set; }
     public SnapEngine SnapEngine { get; } = new();
     public InlineHudState Hud { get; } = new();
     public ToolOptions Options { get; } = new();
@@ -94,5 +96,6 @@ public interface ITool
     void OnPointerMove(ToolPointerEvent e, ToolContext ctx);
     void OnPointerUp(ToolPointerEvent e, ToolContext ctx);
     void OnKeyDown(ToolKeyEvent e, ToolContext ctx);
+    bool TryHandleEscape(ToolContext ctx) => false;
     void RenderOverlay(IRenderOverlay overlay, ToolContext ctx);
 }

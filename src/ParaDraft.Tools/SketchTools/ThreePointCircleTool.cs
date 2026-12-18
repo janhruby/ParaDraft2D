@@ -61,9 +61,17 @@ public sealed class ThreePointCircleTool : ITool
     {
         if (e.Key == "Escape")
         {
-            _points.Clear();
+            TryHandleEscape(ctx);
             ctx.Invalidate();
         }
+    }
+
+    public bool TryHandleEscape(ToolContext ctx)
+    {
+        if (_points.Count == 0) return false;
+        _points.RemoveAt(_points.Count - 1);
+        ctx.Invalidate();
+        return true;
     }
 
     public void RenderOverlay(IRenderOverlay overlay, ToolContext ctx)
