@@ -9,8 +9,8 @@ using AvaloniaControls = Avalonia.Controls.Controls;
 namespace ParaDraft.App.Controls;
 
 /// <summary>
-/// Color-coded toolbar group card that keeps all tools inline when space permits and
-/// overflows the entire group into a "⋯ More ▾" flyout button when space is constrained.
+/// Color-coded toolbar group card that keeps its highest-priority (leftmost) tools inline and
+/// overflows trailing tools into a compact "⋯" flyout button when horizontal space is constrained.
 /// </summary>
 public sealed class RibbonGroup : Border
 {
@@ -20,11 +20,11 @@ public sealed class RibbonGroup : Border
     public static readonly StyledProperty<IBrush?> TitleBrushProperty =
         AvaloniaProperty.Register<RibbonGroup, IBrush?>(nameof(TitleBrush));
 
-    public static readonly StyledProperty<int> CollapsePriorityProperty =
-        AvaloniaProperty.Register<RibbonGroup, int>(nameof(CollapsePriority));
+    public static readonly StyledProperty<int> MinVisibleItemsProperty =
+        AvaloniaProperty.Register<RibbonGroup, int>(nameof(MinVisibleItems), 1);
 
-    public static readonly StyledProperty<bool> IsCollapsedProperty =
-        AvaloniaProperty.Register<RibbonGroup, bool>(nameof(IsCollapsed));
+    public static readonly StyledProperty<int> VisibleItemCountProperty =
+        AvaloniaProperty.Register<RibbonGroup, int>(nameof(VisibleItemCount), int.MaxValue);
 
     private readonly TextBlock _titleText;
     private readonly StackPanel _inlinePanel;
@@ -32,12 +32,18 @@ public sealed class RibbonGroup : Border
     private readonly Flyout _flyout;
     private readonly Border _flyoutHost;
     private readonly WrapPanel _flyoutPanel;
+    private readonly List<double> _cachedItemWidths = [];
+    private double _cachedOverflowButtonWidth = 28.0;
+    private int _appliedVisibleCount = -1;
 
     protected override Type StyleKeyOverride => typeof(Border);
 
     public RibbonGroup()
     {
-        _titleText = new TextBlock();
+        _titleText = new TextBlock
+        {
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
         _titleText.Classes.Add("ribbon-group-title");
 
         _inlinePanel = new StackPanel
@@ -48,7 +54,7 @@ public sealed class RibbonGroup : Border
         _flyoutPanel = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            MaxWidth = 460
+            MaxWidth = 420
         };
 
         _flyoutHost = new Border
@@ -69,8 +75,9 @@ public sealed class RibbonGroup : Border
 
         _moreButton = new Button
         {
-            Content = "⋯ More ▾",
-            FontSize = 11,
+            Content = "⋯",
+            FontSize = 13,
+            MinWidth = 26,
             Flyout = _flyout,
             IsVisible = false
         };
@@ -78,14 +85,23 @@ public sealed class RibbonGroup : Border
         _moreButton.Classes.Add("compact");
         _moreButton.Classes.Add("ribbon-more");
 
+        var contentRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children =
+            {
+                _inlinePanel,
+                _moreButton
+            }
+        };
+
         Child = new StackPanel
         {
             Spacing = 1,
             Children =
             {
                 _titleText,
-                _inlinePanel,
-                _moreButton
+                contentRow
             }
         };
 
@@ -95,14 +111,58 @@ public sealed class RibbonGroup : Border
 
     public string? Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public IBrush? TitleBrush { get => GetValue(TitleBrushProperty); set => SetValue(TitleBrushProperty, value); }
-    public int CollapsePriority { get => GetValue(CollapsePriorityProperty); set => SetValue(CollapsePriorityProperty, value); }
-    public bool IsCollapsed { get => GetValue(IsCollapsedProperty); set => SetValue(IsCollapsedProperty, value); }
+    public int MinVisibleItems { get => GetValue(MinVisibleItemsProperty); set => SetValue(MinVisibleItemsProperty, value); }
+    public int VisibleItemCount { get => GetValue(VisibleItemCountProperty); set => SetValue(VisibleItemCountProperty, value); }
 
     [Content]
     public AvaloniaControls Items { get; } = [];
 
-    public double ExpandedWidth { get; private set; }
-    public double CollapsedWidth { get; private set; } = 110.0;
+    internal RibbonGroupLayoutInput BuildLayoutInput(Size infiniteMeasure)
+    {
+        while (_cachedItemWidths.Count < Items.Count)
+        {
+            _cachedItemWidths.Add(0.0);
+        }
+
+        if (_cachedItemWidths.Count > Items.Count)
+        {
+            _cachedItemWidths.RemoveRange(Items.Count, _cachedItemWidths.Count - Items.Count);
+        }
+
+        for (int i = 0; i < _inlinePanel.Children.Count && i < _cachedItemWidths.Count; i++)
+        {
+            double w = _inlinePanel.Children[i].DesiredSize.Width;
+            if (w > 0.0)
+            {
+                _cachedItemWidths[i] = w;
+            }
+        }
+
+        for (int i = 0; i < Items.Count; i++)
+        {
+            if (_cachedItemWidths[i] <= 0.0)
+            {
+                Items[i].Measure(infiniteMeasure);
+                _cachedItemWidths[i] = Items[i].DesiredSize.Width;
+            }
+        }
+
+        if (_moreButton.IsVisible && _moreButton.DesiredSize.Width > 0.0)
+        {
+            _cachedOverflowButtonWidth = _moreButton.DesiredSize.Width;
+        }
+
+        double chromeWidth = Padding.Left + Padding.Right
+            + BorderThickness.Left + BorderThickness.Right
+            + Margin.Left + Margin.Right;
+
+        return new RibbonGroupLayoutInput(
+            _cachedItemWidths.ToArray(),
+            chromeWidth,
+            _cachedOverflowButtonWidth,
+            MinContentWidth: 0.0,
+            MinVisibleItems: MinVisibleItems);
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -111,7 +171,7 @@ public sealed class RibbonGroup : Border
         if (change.Property == TitleProperty)
         {
             _titleText.Text = Title;
-            ToolTip.SetTip(_moreButton, string.IsNullOrWhiteSpace(Title) ? "Show tools" : $"Show {Title} tools");
+            UpdateOverflowTooltip();
         }
         else if (change.Property == TitleBrushProperty)
         {
@@ -121,88 +181,65 @@ public sealed class RibbonGroup : Border
         {
             _flyoutHost.DataContext = DataContext;
         }
-        else if (change.Property == IsCollapsedProperty)
+        else if (change.Property == VisibleItemCountProperty)
         {
-            ApplyCollapsedState(IsCollapsed);
+            ApplyVisibleItemCount();
         }
-    }
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        Size result = base.MeasureOverride(availableSize);
-        double outerWidth = result.Width + Margin.Left + Margin.Right;
-        if (IsCollapsed)
-        {
-            CollapsedWidth = outerWidth;
-        }
-        else
-        {
-            ExpandedWidth = outerWidth;
-        }
-
-        return result;
     }
 
     private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        AvaloniaControls activeChildren = IsCollapsed ? _flyoutPanel.Children : _inlinePanel.Children;
-
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add when e.NewItems is not null:
-                int insertIndex = e.NewStartingIndex >= 0 ? e.NewStartingIndex : activeChildren.Count;
-                foreach (Control item in e.NewItems)
-                {
-                    activeChildren.Insert(Math.Min(insertIndex++, activeChildren.Count), item);
-                }
-                break;
-
-            case NotifyCollectionChangedAction.Remove when e.OldItems is not null:
-                foreach (Control item in e.OldItems)
-                {
-                    activeChildren.Remove(item);
-                }
-                break;
-
-            default:
-                AvaloniaControls inactiveChildren = IsCollapsed ? _inlinePanel.Children : _flyoutPanel.Children;
-                inactiveChildren.Clear();
-                activeChildren.Clear();
-                foreach (Control item in Items)
-                {
-                    activeChildren.Add(item);
-                }
-                break;
-        }
-
+        _cachedItemWidths.Clear();
+        _appliedVisibleCount = -1;
+        ApplyVisibleItemCount();
         InvalidateMeasure();
     }
 
-    private void ApplyCollapsedState(bool collapsed)
+    private void ApplyVisibleItemCount()
     {
-        if (collapsed)
+        int clamped = Math.Clamp(VisibleItemCount, 0, Items.Count);
+        int currentMounted = _inlinePanel.Children.Count + _flyoutPanel.Children.Count;
+        if (_appliedVisibleCount == clamped && currentMounted == Items.Count)
+        {
+            return;
+        }
+
+        if (clamped == Items.Count)
+        {
+            _flyout.Hide();
+        }
+        else
         {
             SyncFlyoutHostClasses();
             _flyoutHost.DataContext = DataContext;
         }
-        else
+
+        _inlinePanel.Children.Clear();
+        _flyoutPanel.Children.Clear();
+
+        for (int i = 0; i < Items.Count; i++)
         {
-            _flyout.Hide();
+            if (i < clamped)
+            {
+                _inlinePanel.Children.Add(Items[i]);
+            }
+            else
+            {
+                _flyoutPanel.Children.Add(Items[i]);
+            }
         }
 
-        AvaloniaControls source = collapsed ? _inlinePanel.Children : _flyoutPanel.Children;
-        AvaloniaControls target = collapsed ? _flyoutPanel.Children : _inlinePanel.Children;
-
-        source.Clear();
-        target.Clear();
-        foreach (Control item in Items)
-        {
-            target.Add(item);
-        }
-
-        _inlinePanel.IsVisible = !collapsed;
-        _moreButton.IsVisible = collapsed;
+        _appliedVisibleCount = clamped;
+        _moreButton.IsVisible = clamped < Items.Count;
+        UpdateOverflowTooltip();
         InvalidateMeasure();
+    }
+
+    private void UpdateOverflowTooltip()
+    {
+        int hidden = Math.Max(0, Items.Count - Math.Clamp(VisibleItemCount, 0, Items.Count));
+        string label = string.IsNullOrWhiteSpace(Title) ? "tools" : $"{Title} tools";
+        ToolTip.SetTip(_moreButton, hidden > 0 ? $"More {label} ({hidden})" : $"More {label}");
     }
 
     private void SyncFlyoutHostClasses()

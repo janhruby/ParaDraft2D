@@ -67,9 +67,11 @@
     </Style>
 
     <Style Selector="Button.cad-tool.ribbon-more">
+      <Setter Property="MinWidth" Value="26" />
       <Setter Property="MinHeight" Value="42" />
-      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Padding" Value="5,4" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 

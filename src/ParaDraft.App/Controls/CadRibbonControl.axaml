@@ -14,65 +14,63 @@
       <ctrl:RibbonGroup Classes="ribbon-group group-drawing"
                         Title="DRAWING"
                         TitleBrush="#38BDF8"
-                        CollapsePriority="1">
-        <ctrl:CadToolButton ToolKey="point" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="point" />
+                        MinVisibleItems="1">
         <ctrl:CadToolButton ToolKey="line" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="line" />
-        <ctrl:CadToolButton ToolKey="polyline" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="polyline" />
         <ctrl:CadToolButton ToolKey="rect2pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="rect2pt" />
-        <ctrl:CadToolButton ToolKey="rectcenter" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="rectcenter" />
         <ctrl:CadToolButton ToolKey="circle" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="circle" />
-        <ctrl:CadToolButton ToolKey="circle3pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="circle3pt" />
         <ctrl:CadToolButton ToolKey="arc3pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="arc3pt" />
-        <ctrl:CadToolButton ToolKey="arccse" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="arccse" />
+        <ctrl:CadToolButton ToolKey="polyline" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="polyline" />
+        <ctrl:CadToolButton ToolKey="point" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="point" />
+        <ctrl:CadToolButton ToolKey="rectcenter" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="rectcenter" />
         <ctrl:CadToolButton ToolKey="slot" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="slot" />
         <ctrl:CadToolButton ToolKey="polygon" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="polygon" />
+        <ctrl:CadToolButton ToolKey="circle3pt" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="circle3pt" />
+        <ctrl:CadToolButton ToolKey="arccse" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="arccse" />
       </ctrl:RibbonGroup>
 
       <ctrl:RibbonGroup Classes="ribbon-group group-tools"
-                        Title="TOOLS &amp; MODIFY"
+                        Title="TOOLS"
                         TitleBrush="#F59E0B"
-                        CollapsePriority="2">
+                        MinVisibleItems="1">
         <ctrl:CadToolButton ToolKey="select" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="select" />
         <ctrl:CadToolButton ToolKey="trim" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="trim" />
-        <ctrl:CadToolButton ToolKey="extend" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="extend" />
         <ctrl:CadToolButton ToolKey="fillet" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="fillet" />
-        <ctrl:CadToolButton ToolKey="chamfer" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="chamfer" />
         <ctrl:CadToolButton ToolKey="offset" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="offset" />
-        <ctrl:CadToolButton ToolKey="mirror" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="mirror" />
-        <ctrl:CadToolButton ToolKey="linear_pattern" IsHighlighted="{Binding ToolHud.IsLinearPatternOpen}" Command="{Binding ToolHud.ToggleLinearPatternCommand}" />
-        <ctrl:CadToolButton ToolKey="circular_pattern" IsHighlighted="{Binding ToolHud.IsCircularPatternOpen}" Command="{Binding ToolHud.ToggleCircularPatternCommand}" />
-
-        <Border Width="1" Background="#2E3542" Margin="5,4" />
-        <ctrl:CadToolToggleButton ToolKey="construction" IsChecked="{Binding IsConstructionMode}" />
-        <ctrl:CadToolToggleButton ToolKey="lineweights" IsChecked="{Binding PrintLineweights}" />
         <ctrl:CadToolButton ToolKey="undo" Command="{Binding UndoCommand}" />
         <ctrl:CadToolButton ToolKey="redo" Command="{Binding RedoCommand}" />
         <ctrl:CadToolButton ToolKey="zoom_fit" Command="{Binding ZoomToFitCommand}" />
+        <ctrl:CadToolToggleButton ToolKey="construction" IsChecked="{Binding IsConstructionMode}" />
+        <ctrl:CadToolButton ToolKey="extend" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="extend" />
+        <ctrl:CadToolButton ToolKey="chamfer" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="chamfer" />
+        <ctrl:CadToolButton ToolKey="mirror" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="mirror" />
+        <ctrl:CadToolButton ToolKey="linear_pattern" IsHighlighted="{Binding ToolHud.IsLinearPatternOpen}" Command="{Binding ToolHud.ToggleLinearPatternCommand}" />
+        <ctrl:CadToolButton ToolKey="circular_pattern" IsHighlighted="{Binding ToolHud.IsCircularPatternOpen}" Command="{Binding ToolHud.ToggleCircularPatternCommand}" />
+        <ctrl:CadToolToggleButton ToolKey="lineweights" IsChecked="{Binding PrintLineweights}" />
       </ctrl:RibbonGroup>
 
       <ctrl:RibbonGroup Classes="ribbon-group group-constraints"
                         Title="CONSTRAINTS"
                         TitleBrush="#10B981"
-                        CollapsePriority="3">
+                        MinVisibleItems="1">
         <ctrl:CadToolButton ToolKey="Coincident" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Coincident" />
-        <ctrl:CadToolButton ToolKey="Fix" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Fix" />
-        <ctrl:CadToolButton ToolKey="PointOnLine" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnLine" />
-        <ctrl:CadToolButton ToolKey="PointOnCircle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnCircle" />
         <ctrl:CadToolButton ToolKey="Horizontal" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Horizontal" />
         <ctrl:CadToolButton ToolKey="Vertical" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Vertical" />
-        <ctrl:CadToolButton ToolKey="Parallel" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Parallel" />
         <ctrl:CadToolButton ToolKey="Perpendicular" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Perpendicular" />
+        <ctrl:CadToolButton ToolKey="Parallel" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Parallel" />
         <ctrl:CadToolButton ToolKey="Tangent" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Tangent" />
-        <ctrl:CadToolButton ToolKey="Concentric" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Concentric" />
         <ctrl:CadToolButton ToolKey="Equal" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Equal" />
+        <ctrl:CadToolButton ToolKey="Concentric" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Concentric" />
+        <ctrl:CadToolButton ToolKey="Fix" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Fix" />
         <ctrl:CadToolButton ToolKey="Midpoint" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Midpoint" />
         <ctrl:CadToolButton ToolKey="Symmetric" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Symmetric" />
+        <ctrl:CadToolButton ToolKey="PointOnLine" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnLine" />
+        <ctrl:CadToolButton ToolKey="PointOnCircle" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="PointOnCircle" />
       </ctrl:RibbonGroup>
 
       <ctrl:RibbonGroup Classes="ribbon-group group-dimensions"
                         Title="DIMENSIONS"
                         TitleBrush="#A78BFA"
-                        CollapsePriority="4">
+                        MinVisibleItems="1">
         <ctrl:CadToolButton ToolKey="dimension" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="dimension" />
         <ctrl:CadToolButton ToolKey="Distance" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="Distance" />
         <ctrl:CadToolButton ToolKey="HorizontalDistance" Command="{Binding ConstraintsInspector.ApplyConstraintCommand}" CommandParameter="HorizontalDistance" />
@@ -83,14 +81,14 @@
       </ctrl:RibbonGroup>
 
       <ctrl:RibbonGroup Classes="ribbon-group group-annotations"
-                        Title="ANNOTATIONS &amp; SHEETS"
+                        Title="ANNOTATIONS"
                         TitleBrush="#FB7185"
-                        CollapsePriority="5">
+                        MinVisibleItems="1">
         <ctrl:CadToolButton ToolKey="textnote" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="textnote" />
         <ctrl:CadToolButton ToolKey="leader" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolCommand}" CommandParameter="leader" />
+        <ctrl:CadToolButton ToolKey="hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" />
         <ctrl:CadToolButton ToolKey="center_mark" Command="{Binding AnnotationsInspector.AddCenterMarkCommand}" />
         <ctrl:CadToolButton ToolKey="center_line" Command="{Binding AnnotationsInspector.AddCenterLineCommand}" />
-        <ctrl:CadToolButton ToolKey="hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" />
         <ctrl:CadToolButton ToolKey="add_sheet" Command="{Binding SheetsPanel.AddSheetCommand}" />
       </ctrl:RibbonGroup>
     </ctrl:RibbonBar>
