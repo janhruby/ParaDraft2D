@@ -20,27 +20,7 @@ public static class PdfExporter
         using var ms = new MemoryStream();
         using (SKDocument pdf = SKDocument.CreatePdf(ms))
         {
-            if (options.Preset == ExportPreset.FullDrawing && document.Sheets.Count > 0)
-            {
-                var sheets = string.IsNullOrWhiteSpace(options.SheetName)
-                    ? document.Sheets
-                    : document.Sheets.Where(s => string.Equals(s.Name, options.SheetName, StringComparison.OrdinalIgnoreCase)).ToList();
-
-                if (sheets.Count == 0)
-                {
-                    sheets = [document.Sheets[0]];
-                }
-
-                foreach (PaperSheet sheet in sheets)
-                {
-                    RenderSheetPage(pdf, document, sheet, options, solveResult);
-                }
-            }
-            else
-            {
-                RenderAutoFitPage(pdf, document, options, solveResult);
-            }
-
+            RenderAutoFitPage(pdf, document, options, solveResult);
             pdf.Close();
         }
 
@@ -51,46 +31,6 @@ public static class PdfExporter
     {
         byte[] bytes = ExportBytes(document, options, solveResult);
         File.WriteAllBytes(filePath, bytes);
-    }
-
-    private static void RenderSheetPage(
-        SKDocument pdf,
-        CadDocument doc,
-        PaperSheet sheet,
-        ExportOptions options,
-        SolveResult? solveResult)
-    {
-        float pageW = (float)(sheet.WidthMm * PointsPerMm);
-        float pageH = (float)(sheet.HeightMm * PointsPerMm);
-        using SKCanvas canvas = pdf.BeginPage(pageW, pageH);
-
-        double worldToPt = PaperSheetService.GetWorldToPaperScale(sheet) * PointsPerMm;
-        BoundingBox2D worldBounds = PaperSheetService.GetWorldBounds(sheet);
-
-        float ToPtX(double wx) => (float)((wx - worldBounds.MinX) * worldToPt);
-        float ToPtY(double wy) => (float)((worldBounds.MaxY - wy) * worldToPt);
-
-        DrawPageGeometry(canvas, doc, options, solveResult, ToPtX, ToPtY, (float)worldToPt);
-
-        // Draw sheet border, margin, and title block
-        using var framePaint = new SKPaint { Color = SKColors.Black, StrokeWidth = 0.7f, Style = SKPaintStyle.Stroke, IsAntialias = true };
-        float marginPt = (float)(sheet.MarginMm * PointsPerMm);
-        var marginRect = new SKRect(marginPt, marginPt, pageW - marginPt, pageH - marginPt);
-        canvas.DrawRect(marginRect, framePaint);
-
-        float tbW = (float)(90.0 * PointsPerMm);
-        float tbH = (float)(28.0 * PointsPerMm);
-        var tbRect = new SKRect(marginRect.Right - tbW, marginRect.Bottom - tbH, marginRect.Right, marginRect.Bottom);
-        canvas.DrawRect(tbRect, framePaint);
-
-        using var font = new SKFont { Size = 9f };
-        using var textPaint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-        canvas.DrawText($"{sheet.TitleBlock.Title}  [{PaperSheetService.GetScaleText(sheet)}]",
-            tbRect.Left + 6f, tbRect.Top + 14f, SKTextAlign.Left, font, textPaint);
-        canvas.DrawText($"{sheet.TitleBlock.PartNumber} Rev {sheet.TitleBlock.Revision} | {PaperSheetService.GetSheetIndexText(doc, sheet)}",
-            tbRect.Left + 6f, tbRect.Top + 28f, SKTextAlign.Left, font, textPaint);
-
-        pdf.EndPage();
     }
 
     private static void RenderAutoFitPage(

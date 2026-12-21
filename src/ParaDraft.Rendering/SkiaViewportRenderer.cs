@@ -49,7 +49,6 @@ public static partial class SkiaViewportRenderer
         if (!options.IsCamView)
         {
             DrawOriginAxes(canvas, width, height, camera, theme);
-            DrawPaperSheets(canvas, width, height, document, camera, theme);
             DrawReferenceImages(canvas, width, height, document, camera, layersById);
             DrawHatchRegions(canvas, width, height, document, camera, theme);
         }
@@ -182,73 +181,6 @@ public static partial class SkiaViewportRenderer
         if (ox >= 0 && ox <= width)
         {
             canvas.DrawLine(ox, 0, ox, height, yPaint);
-        }
-    }
-
-    private static void DrawPaperSheets(
-        SKCanvas canvas,
-        float width,
-        float height,
-        CadDocument doc,
-        CameraState camera,
-        RenderTheme theme)
-    {
-        foreach (PaperSheet sheet in doc.Sheets)
-        {
-            double paperToWorld = 1.0 / PaperSheetService.GetWorldToPaperScale(sheet);
-            double wWorld = sheet.WidthMm * paperToWorld;
-            double hWorld = sheet.HeightMm * paperToWorld;
-
-            Vec2 p0 = camera.WorldToScreen(new Vec2(sheet.OriginX, sheet.OriginY + hWorld), width, height);
-            Vec2 p1 = camera.WorldToScreen(new Vec2(sheet.OriginX + wWorld, sheet.OriginY), width, height);
-            var rect = new SKRect((float)p0.X, (float)p0.Y, (float)p1.X, (float)p1.Y);
-
-            using var bgPaint = new SKPaint { Color = theme.SheetPaper.WithAlpha(80), Style = SKPaintStyle.Fill };
-            canvas.DrawRect(rect, bgPaint);
-
-            using var borderPaint = new SKPaint
-            {
-                Color = theme.SheetBorder,
-                StrokeWidth = 1.5f,
-                Style = SKPaintStyle.Stroke
-            };
-            canvas.DrawRect(rect, borderPaint);
-
-            double mWorld = sheet.MarginMm * paperToWorld;
-            Vec2 m0 = camera.WorldToScreen(new Vec2(sheet.OriginX + mWorld, sheet.OriginY + hWorld - mWorld), width, height);
-            Vec2 m1 = camera.WorldToScreen(new Vec2(sheet.OriginX + wWorld - mWorld, sheet.OriginY + mWorld), width, height);
-            var marginRect = new SKRect((float)m0.X, (float)m0.Y, (float)m1.X, (float)m1.Y);
-            if (marginRect.Width <= 10 || marginRect.Height <= 10) continue;
-
-            using var marginPaint = new SKPaint
-            {
-                Color = theme.SheetBorder.WithAlpha(180),
-                StrokeWidth = 1f,
-                Style = SKPaintStyle.Stroke
-            };
-            canvas.DrawRect(marginRect, marginPaint);
-
-            float tbW = Math.Min(marginRect.Width * 0.48f, (float)(110.0 * paperToWorld * camera.ZoomPxPerMm));
-            float tbH = Math.Min(marginRect.Height * 0.28f, (float)(38.0 * paperToWorld * camera.ZoomPxPerMm));
-            if (tbW <= 30f || tbH <= 16f) continue;
-
-            var tbRect = new SKRect(marginRect.Right - tbW, marginRect.Bottom - tbH, marginRect.Right, marginRect.Bottom);
-            canvas.DrawRect(tbRect, marginPaint);
-            canvas.DrawLine(tbRect.Left, tbRect.Top + tbH * 0.45f, tbRect.Right, tbRect.Top + tbH * 0.45f, marginPaint);
-            canvas.DrawLine(tbRect.Left + tbW * 0.55f, tbRect.Top + tbH * 0.45f, tbRect.Left + tbW * 0.55f, tbRect.Bottom, marginPaint);
-
-            float fontSize = Math.Clamp(tbH * 0.22f, 7.5f, 12f);
-            using var font = new SKFont { Size = fontSize };
-            using var textPaint = new SKPaint { Color = theme.TextColor, IsAntialias = true };
-
-            string scaleText = PaperSheetService.GetScaleText(sheet);
-            string sheetIdx = PaperSheetService.GetSheetIndexText(doc, sheet);
-            canvas.DrawText(sheet.TitleBlock.Title, tbRect.Left + 5f, tbRect.Top + fontSize + 3f, SKTextAlign.Left, font, textPaint);
-
-            string meta1 = $"PN: {sheet.TitleBlock.PartNumber}  Rev: {sheet.TitleBlock.Revision}";
-            string meta2 = $"Scale {scaleText} | {sheetIdx} | {sheet.TitleBlock.Units}";
-            canvas.DrawText(meta1, tbRect.Left + 5f, tbRect.Top + tbH * 0.45f + fontSize + 2f, SKTextAlign.Left, font, textPaint);
-            canvas.DrawText(meta2, tbRect.Left + 5f, tbRect.Bottom - 4f, SKTextAlign.Left, font, textPaint);
         }
     }
 

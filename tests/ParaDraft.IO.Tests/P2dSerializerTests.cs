@@ -82,14 +82,6 @@ public class P2dSerializerTests
             new HatchRegion { LayerId = dimLayer, BoundaryEntityIds = { l0.Id, l1.Id, l2.Id, l3.Id }, Pattern = HatchPattern.Ansi31 }
         ]);
 
-        doc.Sheets.Add(new PaperSheet
-        {
-            Name = "Sheet 1",
-            StandardSize = PaperStandardSize.A4,
-            Orientation = SheetOrientation.Landscape,
-            TitleBlock = new TitleBlock { Title = "FlangePlate", PartNumber = "PD-001", Revision = "B" }
-        });
-
         doc.ReferenceImages.Add(new ReferenceImage
         {
             LayerId = geomLayer,
@@ -119,7 +111,6 @@ public class P2dSerializerTests
             loaded.Constraints.Count.ShouldBe(doc.Constraints.Count);
             loaded.FeatureGroups.Count.ShouldBe(1);
             loaded.Annotations.Count.ShouldBe(5);
-            loaded.Sheets.Count.ShouldBe(1);
             loaded.ReferenceImages.Count.ShouldBe(1);
 
             foreach (PointEntity beforePt in doc.Entities.OfType<PointEntity>())

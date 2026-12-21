@@ -71,7 +71,7 @@ public static class CliApplication
     {
         if (args.Length < 1)
         {
-            stderr.WriteLine("Usage: paradraft export <file.p2d> --format dxf|svg|pdf --preset cam|drawing --out <path> [--sheet <name>]");
+            stderr.WriteLine("Usage: paradraft export <file.p2d> --format dxf|svg|pdf --preset cam|drawing --out <path>");
             return 2;
         }
 
@@ -79,7 +79,6 @@ public static class CliApplication
         string? format = null;
         string presetStr = "cam";
         string? outPath = null;
-        string? sheetName = null;
 
         for (int i = 1; i < args.Length; i++)
         {
@@ -93,9 +92,6 @@ public static class CliApplication
                     break;
                 case "--out" when i + 1 < args.Length:
                     outPath = args[++i];
-                    break;
-                case "--sheet" when i + 1 < args.Length:
-                    sheetName = args[++i];
                     break;
             }
         }
@@ -115,7 +111,7 @@ public static class CliApplication
 
         CadDocument doc = P2dSerializer.LoadFromFile(inputFile);
         var session = new DocumentSession(doc, featureRegenerator: new FeatureGroupRegenerator());
-        var options = new ExportOptions(Preset: preset, SheetName: sheetName);
+        var options = new ExportOptions(Preset: preset);
 
         switch (format)
         {
@@ -192,7 +188,7 @@ public static class CliApplication
     {
         writer.WriteLine("ParaDraft2D CLI (paradraft)");
         writer.WriteLine("  validate <file.p2d>");
-        writer.WriteLine("  export <file.p2d> --format dxf|svg|pdf --preset cam|drawing --out <path> [--sheet <name>]");
+        writer.WriteLine("  export <file.p2d> --format dxf|svg|pdf --preset cam|drawing --out <path>");
         writer.WriteLine("  set-param <file.p2d> <name>=<expr> --save <out.p2d>");
     }
 }

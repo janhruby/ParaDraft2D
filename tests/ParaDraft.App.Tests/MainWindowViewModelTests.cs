@@ -82,7 +82,6 @@ public class MainWindowViewModelTests
         vm.ParametersPanel.Parameters.ShouldBeEmpty();
         vm.ConstraintsInspector.ActiveConstraints.ShouldBeEmpty();
         vm.CurrentDocument.Entities.Count.ShouldBe(1);
-        vm.CommandPalette.FilteredEntries.ShouldNotBeEmpty();
 
         DocumentTabViewModel starter = vm.ActiveTab;
         starter.IsActive.ShouldBeTrue();
@@ -101,7 +100,7 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
-    public void ParametersLayersConstraintsSheetsAnnotations_FullCrudWorks()
+    public void ParametersLayersConstraintsAnnotations_FullCrudWorks()
     {
         var vm = new MainWindowViewModel();
         vm.NewTabCommand.Execute(null);
@@ -133,7 +132,7 @@ public class MainWindowViewModelTests
         vm.LayersPanel.DeleteLayerCommand.Execute(addedLayer);
         vm.LayersPanel.Layers.Count.ShouldBe(initialLayers);
 
-        // Draw rectangle, constrain, format dimension, hatch, sheet
+        // Draw rectangle, constrain, format dimension, hatch
         Guid layerId = vm.ActiveTab.ActiveLayerId;
         var p0 = new PointEntity { LayerId = layerId, X = 0, Y = 0 };
         var p1 = new PointEntity { LayerId = layerId, X = 40, Y = 0 };
@@ -163,14 +162,6 @@ public class MainWindowViewModelTests
         vm.ActiveTab.SelectedEntityIds.Clear();
         vm.AnnotationsInspector.AddHatchCommand.Execute(null);
         vm.AnnotationsInspector.Annotations.Count.ShouldBe(1);
-
-        // Paper Sheet & TitleBlock
-        vm.SheetsPanel.AddSheetCommand.Execute(null);
-        vm.SheetsPanel.Sheets.Count.ShouldBe(1);
-        vm.SheetsPanel.SelectedSheet = vm.SheetsPanel.Sheets[0];
-        vm.SheetsPanel.TbPartNumber = "PD-101";
-        vm.SheetsPanel.ApplySheetEditsCommand.Execute(null);
-        vm.CurrentDocument.Sheets[0].TitleBlock.PartNumber.ShouldBe("PD-101");
     }
 
     [Fact]

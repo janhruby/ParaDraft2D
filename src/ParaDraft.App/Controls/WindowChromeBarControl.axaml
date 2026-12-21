@@ -83,7 +83,7 @@
         </StackPanel>
       </ScrollViewer>
 
-      <!-- Right: View mode, Export & Command Palette (spaced clear of window caption buttons) -->
+      <!-- Right: View mode & Export (spaced clear of window caption buttons) -->
       <StackPanel Grid.Column="2"
                   Orientation="Horizontal"
                   Spacing="4"
@@ -119,9 +119,6 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
-        <ctrl:CadToolButton ToolKey="command_palette"
-                            DisplayMode="Compact"
-                            Command="{Binding ToggleCommandPaletteCommand}" />
       </StackPanel>
     </Grid>
   </Border>

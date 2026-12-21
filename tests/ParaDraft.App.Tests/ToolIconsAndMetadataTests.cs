@@ -20,11 +20,9 @@ public class ToolIconsAndMetadataTests
         "center_mark",
         "center_line",
         "hatch",
-        "add_sheet",
         "view_design",
         "view_cam",
-        "export",
-        "command_palette"
+        "export"
     ];
 
     [Fact]

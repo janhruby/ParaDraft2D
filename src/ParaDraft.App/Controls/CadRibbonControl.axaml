@@ -89,7 +89,6 @@
         <ctrl:CadToolButton ToolKey="hatch" Command="{Binding AnnotationsInspector.AddHatchCommand}" />
         <ctrl:CadToolButton ToolKey="center_mark" Command="{Binding AnnotationsInspector.AddCenterMarkCommand}" />
         <ctrl:CadToolButton ToolKey="center_line" Command="{Binding AnnotationsInspector.AddCenterLineCommand}" />
-        <ctrl:CadToolButton ToolKey="add_sheet" Command="{Binding SheetsPanel.AddSheetCommand}" />
       </ctrl:RibbonGroup>
     </ctrl:RibbonBar>
   </Border>

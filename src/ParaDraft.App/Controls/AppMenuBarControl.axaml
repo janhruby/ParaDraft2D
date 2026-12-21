@@ -29,7 +29,7 @@
           <MenuItem Header="SVG — Full Drawing" Command="{Binding ExportCommand}" CommandParameter="svg|full" />
           <Separator />
           <MenuItem Header="PDF — Vector CAM Only" Command="{Binding ExportCommand}" CommandParameter="pdf|cam" />
-          <MenuItem Header="PDF — Full Drawing / Paper Sheets" Command="{Binding ExportCommand}" CommandParameter="pdf|full" />
+          <MenuItem Header="PDF — Full Drawing" Command="{Binding ExportCommand}" CommandParameter="pdf|full" />
         </MenuItem>
         <Separator />
         <MenuItem Header="_Close Tab" Command="{Binding CloseTabCommand}" />
@@ -52,8 +52,6 @@
         <MenuItem Header="Show _Grid" ToggleType="CheckBox" IsChecked="{Binding ShowGrid}" />
         <MenuItem Header="Show Constraint _Badges" ToggleType="CheckBox" IsChecked="{Binding ShowConstraintBadges}" />
         <MenuItem Header="Print _Lineweights" ToggleType="CheckBox" IsChecked="{Binding PrintLineweights}" />
-        <Separator />
-        <MenuItem Header="Command _Palette" Command="{Binding ToggleCommandPaletteCommand}" InputGesture="Ctrl+K" />
       </MenuItem>
 
       <MenuItem Header="_Document">

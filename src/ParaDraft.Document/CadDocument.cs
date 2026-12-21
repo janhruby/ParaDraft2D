@@ -15,7 +15,6 @@ public sealed class CadDocument
     public List<FeatureGroup> FeatureGroups { get; } = [];
     public List<ConstraintDefinition> Constraints { get; } = [];
     public List<AnnotationEntity> Annotations { get; } = [];
-    public List<PaperSheet> Sheets { get; } = [];
     public List<ReferenceImage> ReferenceImages { get; } = [];
 
     public static CadDocument CreateDefault(string name = "Untitled")

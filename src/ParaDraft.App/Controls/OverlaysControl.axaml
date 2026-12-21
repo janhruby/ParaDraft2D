@@ -5,35 +5,6 @@
              x:Class="ParaDraft.App.Controls.OverlaysControl"
              x:DataType="vm:MainWindowViewModel">
   <Panel>
-    <!-- Command Palette (Ctrl+K) -->
-    <Border IsVisible="{Binding CommandPalette.IsOpen}"
-            HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0"
-            Width="460" MaxHeight="360"
-            Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
-            CornerRadius="8" Padding="10">
-      <StackPanel Spacing="8">
-        <TextBox Text="{Binding CommandPalette.Query}"
-                 PlaceholderText="Search tools, constraints, annotations, exports..." />
-        <ListBox ItemsSource="{Binding CommandPalette.FilteredEntries}" MaxHeight="270">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:CommandPaletteEntry">
-              <Button Command="{Binding $parent[ctrl:OverlaysControl].((vm:MainWindowViewModel)DataContext).CommandPalette.ExecuteEntryCommand}"
-                      CommandParameter="{Binding}"
-                      HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Stretch"
-                      Background="Transparent">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                  <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="#38BDF8" Margin="0,0,8,0" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="#E2E8F0" />
-                  <TextBlock Grid.Column="2" Text="{Binding Shortcut}" FontSize="11" Foreground="#94A3B8" />
-                </Grid>
-              </Button>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </StackPanel>
-    </Border>
-
     <!-- Quick Shortcut Menu (S) -->
     <Border IsVisible="{Binding IsQuickMenuOpen}"
             HorizontalAlignment="Center" VerticalAlignment="Center"

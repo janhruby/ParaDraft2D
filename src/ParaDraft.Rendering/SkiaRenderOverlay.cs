@@ -219,7 +219,7 @@ public sealed class SkiaRenderOverlay(
 
         using var borderPaint = new SKPaint
         {
-            Color = hasError ? theme.Conflicting : (isFocused ? theme.Selected : theme.SheetBorder),
+            Color = hasError ? theme.Conflicting : (isFocused ? theme.Selected : theme.BadgeBorder),
             StrokeWidth = (isFocused || hasError) ? 1.8f : 1.0f,
             Style = SKPaintStyle.Stroke,
             IsAntialias = true

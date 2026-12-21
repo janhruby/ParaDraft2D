@@ -182,31 +182,6 @@ public static class P2dSerializer
             }
         }).ToList(),
         Annotations = d.Annotations.Select(ToAnnotationDto).ToList(),
-        Sheets = d.Sheets.Select(s => new SheetDto
-        {
-            Id = s.Id,
-            Name = s.Name,
-            StandardSize = s.StandardSize,
-            Orientation = s.Orientation,
-            WidthMm = s.WidthMm,
-            HeightMm = s.HeightMm,
-            OriginX = s.OriginX,
-            OriginY = s.OriginY,
-            ScaleNumerator = s.ScaleNumerator,
-            ScaleDenominator = s.ScaleDenominator,
-            MarginMm = s.MarginMm,
-            TitleBlock = new TitleBlockDto
-            {
-                Title = s.TitleBlock.Title,
-                PartNumber = s.TitleBlock.PartNumber,
-                Revision = s.TitleBlock.Revision,
-                Author = s.TitleBlock.Author,
-                Date = s.TitleBlock.Date,
-                Material = s.TitleBlock.Material,
-                Units = s.TitleBlock.Units,
-                SheetIndexText = s.TitleBlock.SheetIndexText
-            }
-        }).ToList(),
         ReferenceImages = d.ReferenceImages.Select(r => new ReferenceImageDto
         {
             Id = r.Id,
@@ -469,37 +444,6 @@ public static class P2dSerializer
             doc.Annotations.Add(FromAnnotationDto(a));
         }
 
-        foreach (SheetDto s in dto.Sheets ?? [])
-        {
-            doc.Sheets.Add(new PaperSheet
-            {
-                Id = s.Id,
-                Name = s.Name,
-                StandardSize = s.StandardSize,
-                Orientation = s.Orientation,
-                WidthMm = s.WidthMm,
-                HeightMm = s.HeightMm,
-                OriginX = s.OriginX,
-                OriginY = s.OriginY,
-                ScaleNumerator = s.ScaleNumerator,
-                ScaleDenominator = s.ScaleDenominator,
-                MarginMm = s.MarginMm,
-                TitleBlock = s.TitleBlock is null
-                    ? new TitleBlock()
-                    : new TitleBlock
-                    {
-                        Title = s.TitleBlock.Title,
-                        PartNumber = s.TitleBlock.PartNumber,
-                        Revision = s.TitleBlock.Revision,
-                        Author = s.TitleBlock.Author,
-                        Date = s.TitleBlock.Date,
-                        Material = s.TitleBlock.Material,
-                        Units = s.TitleBlock.Units,
-                        SheetIndexText = s.TitleBlock.SheetIndexText
-                    }
-            });
-        }
-
         foreach (ReferenceImageDto r in dto.ReferenceImages ?? [])
         {
             doc.ReferenceImages.Add(new ReferenceImage
@@ -699,7 +643,6 @@ public static class P2dSerializer
         public List<FeatureGroupDto>? FeatureGroups { get; set; }
         public List<ConstraintDto>? Constraints { get; set; }
         public List<AnnotationDto>? Annotations { get; set; }
-        public List<SheetDto>? Sheets { get; set; }
         public List<ReferenceImageDto>? ReferenceImages { get; set; }
     }
 
@@ -828,34 +771,6 @@ public static class P2dSerializer
         public double? AngleDeg { get; set; }
         public string? ColorHex { get; set; }
         public double? Opacity { get; set; }
-    }
-
-    private sealed class TitleBlockDto
-    {
-        public string Title { get; set; } = string.Empty;
-        public string PartNumber { get; set; } = string.Empty;
-        public string Revision { get; set; } = string.Empty;
-        public string Author { get; set; } = string.Empty;
-        public string Date { get; set; } = string.Empty;
-        public string Material { get; set; } = string.Empty;
-        public string Units { get; set; } = string.Empty;
-        public string SheetIndexText { get; set; } = string.Empty;
-    }
-
-    private sealed class SheetDto
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public PaperStandardSize StandardSize { get; set; }
-        public SheetOrientation Orientation { get; set; }
-        public double WidthMm { get; set; }
-        public double HeightMm { get; set; }
-        public double OriginX { get; set; }
-        public double OriginY { get; set; }
-        public int ScaleNumerator { get; set; }
-        public int ScaleDenominator { get; set; }
-        public double MarginMm { get; set; }
-        public TitleBlockDto? TitleBlock { get; set; }
     }
 
     private sealed class ReferenceImageDto

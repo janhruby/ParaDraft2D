@@ -22,8 +22,7 @@ public sealed class RenderTheme
     public required SKColor DimensionColor { get; init; }
     public required SKColor BadgeBackground { get; init; }
     public required SKColor BadgeText { get; init; }
-    public required SKColor SheetPaper { get; init; }
-    public required SKColor SheetBorder { get; init; }
+    public required SKColor BadgeBorder { get; init; }
     public required SKColor TextColor { get; init; }
 
     public static RenderTheme Dark { get; } = new()
@@ -46,8 +45,7 @@ public sealed class RenderTheme
         DimensionColor = SKColor.Parse("#93C5FD"),
         BadgeBackground = SKColor.Parse("#1E293B").WithAlpha(220),
         BadgeText = SKColor.Parse("#F8FAFC"),
-        SheetPaper = SKColor.Parse("#1A1F29"),
-        SheetBorder = SKColor.Parse("#64748B"),
+        BadgeBorder = SKColor.Parse("#64748B"),
         TextColor = SKColor.Parse("#E2E8F0")
     };
 
@@ -71,8 +69,7 @@ public sealed class RenderTheme
         DimensionColor = SKColor.Parse("#1D4ED8"),
         BadgeBackground = SKColor.Parse("#FFFFFF").WithAlpha(230),
         BadgeText = SKColor.Parse("#0F172A"),
-        SheetPaper = SKColor.Parse("#FFFFFF"),
-        SheetBorder = SKColor.Parse("#475569"),
+        BadgeBorder = SKColor.Parse("#475569"),
         TextColor = SKColor.Parse("#0F172A")
     };
 }

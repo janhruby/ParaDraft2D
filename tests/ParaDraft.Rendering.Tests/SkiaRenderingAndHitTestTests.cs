@@ -133,7 +133,7 @@ public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void HeadlessRender_AnnotationsHatchAndPaperSheet_RenderInDesignAndHideInCamView()
+    public void HeadlessRender_AnnotationsAndHatch_RenderInDesignAndHideInCamView()
     {
         var doc = CadDocument.CreateDefault();
         Guid geomLayer = doc.Layers[0].Id;
@@ -160,7 +160,6 @@ public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
             new LeaderCallout { LayerId = dimLayer, Points = { (20, 15), (45, 35) }, Text = "Ø10" },
             new TextNote { LayerId = dimLayer, X = 0, Y = -10, Text = "NOTE A", HasBorder = true }
         ]);
-        doc.Sheets.Add(PaperSheetService.CreateSheet("Sheet 1", PaperStandardSize.A4, SheetOrientation.Landscape, 1, 1, -20, -20));
 
         var camera = new CameraState(20, 15, 4.0);
         using SKBitmap designBmp = HeadlessRenderer.RenderToBitmap(400, 300, doc, null, camera,
@@ -168,7 +167,7 @@ public class SkiaRenderingAndHitTestTests(ITestOutputHelper output)
         using SKBitmap camBmp = HeadlessRenderer.RenderToBitmap(400, 300, doc, null, camera,
             new RenderOptions { IsCamView = true, ShowGrid = false });
 
-        // Design view includes sheet/hatch/annotations -> differs substantially from CAM view
+        // Design view includes hatch and annotations -> differs substantially from CAM view
         int diffPixels = 0;
         for (int y = 0; y < 300; y += 5)
         {

@@ -31,12 +31,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         ToolHud = new ToolHudViewModel(this);
         ParametersPanel = new ParametersPanelViewModel(this);
         LayersPanel = new LayersPanelViewModel(this);
-        SheetsPanel = new SheetsPanelViewModel(this);
         ReferenceImagesPanel = new ReferenceImagesPanelViewModel(this);
         SelectionInspector = new SelectionInspectorViewModel(this, LayersPanel);
         ConstraintsInspector = new ConstraintsInspectorViewModel(this, ToolHud);
         AnnotationsInspector = new AnnotationsInspectorViewModel(this);
-        CommandPalette = new CommandPaletteViewModel();
         Updates = new AppUpdateViewModel(this, _settings);
 
         CadDocument initialDoc = CadDocument.CreateDefault("Drawing 1");
@@ -44,8 +42,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         initialDoc.Grid.MajorStepMm = _settings.GridMajorStepMm;
         initialDoc.Grid.Subdivisions = _settings.GridSubdivisions;
         initialDoc.Grid.SnapEnabled = _settings.SnapEnabled;
-
-        BuildCommandPalette();
 
         var tab = new DocumentTabViewModel(initialDoc);
         AttachTabCallbacks(tab);
@@ -55,13 +51,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     public ParametersPanelViewModel ParametersPanel { get; }
     public LayersPanelViewModel LayersPanel { get; }
-    public SheetsPanelViewModel SheetsPanel { get; }
     public ReferenceImagesPanelViewModel ReferenceImagesPanel { get; }
     public SelectionInspectorViewModel SelectionInspector { get; }
     public ConstraintsInspectorViewModel ConstraintsInspector { get; }
     public AnnotationsInspectorViewModel AnnotationsInspector { get; }
     public ToolHudViewModel ToolHud { get; }
-    public CommandPaletteViewModel CommandPalette { get; }
     public AppUpdateViewModel Updates { get; }
 
     public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
@@ -366,11 +360,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         string filePath,
         ExportPreset preset,
         bool svgHairline = false,
-        DxfTargetVersion dxfVersion = DxfTargetVersion.AC1024,
-        string? sheetName = null)
+        DxfTargetVersion dxfVersion = DxfTargetVersion.AC1024)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        var options = new ExportOptions(preset, dxfVersion, svgHairline, SheetName: sheetName);
+        var options = new ExportOptions(preset, dxfVersion, svgHairline);
 
         switch (format.ToLowerInvariant())
         {
@@ -404,16 +397,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     }
 
     [RelayCommand]
-    private void ToggleCommandPalette()
-    {
-        IsQuickMenuOpen = false;
-        CommandPalette.Toggle();
-    }
-
-    [RelayCommand]
     private void ToggleQuickMenu()
     {
-        CommandPalette.IsOpen = false;
         IsQuickMenuOpen = !IsQuickMenuOpen;
     }
 
@@ -423,12 +408,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     [RelayCommand]
     private void HandleEscape()
     {
-        if (CommandPalette.IsOpen)
-        {
-            CommandPalette.IsOpen = false;
-            return;
-        }
-
         if (IsQuickMenuOpen)
         {
             IsQuickMenuOpen = false;
@@ -575,7 +554,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         LayersPanel.Refresh();
         ConstraintsInspector.Refresh();
         AnnotationsInspector.Refresh();
-        SheetsPanel.Refresh();
         ReferenceImagesPanel.Refresh();
         SelectionInspector.Refresh();
         UpdateDofBadge(res);
@@ -655,72 +633,5 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         RecentFiles.Clear();
         foreach (string r in _settings.RecentFiles) RecentFiles.Add(r);
         AppSettingsService.Save(_settings);
-    }
-
-    private void BuildCommandPalette()
-    {
-        CommandPalette.SetEntries([
-            new("Select Tool", "Tools", "Esc", () => ActiveToolId = "select"),
-            new("Point Tool", "Tools", "", () => ActiveToolId = "point"),
-            new("Line Tool", "Tools", "L", () => ActiveToolId = "line"),
-            new("Polyline Tool", "Tools", "", () => ActiveToolId = "polyline"),
-            new("2-Point Rectangle", "Tools", "R", () => ActiveToolId = "rect2pt"),
-            new("Center Rectangle", "Tools", "", () => ActiveToolId = "rectcenter"),
-            new("Center-Radius Circle", "Tools", "C", () => ActiveToolId = "circle"),
-            new("3-Point Circle", "Tools", "", () => ActiveToolId = "circle3pt"),
-            new("3-Point Arc", "Tools", "A", () => ActiveToolId = "arc3pt"),
-            new("Center-Start-End Arc", "Tools", "", () => ActiveToolId = "arccse"),
-            new("Slot Tool", "Tools", "", () => ActiveToolId = "slot"),
-            new("Regular Polygon Tool", "Tools", "", () => ActiveToolId = "polygon"),
-            new("Trim Tool", "Modify", "T", () => ActiveToolId = "trim"),
-            new("Extend Tool", "Modify", "", () => ActiveToolId = "extend"),
-            new("Fillet Tool", "Modify", "F", () => ActiveToolId = "fillet"),
-            new("Chamfer Tool", "Modify", "", () => ActiveToolId = "chamfer"),
-            new("Offset Tool", "Modify", "O", () => ActiveToolId = "offset"),
-            new("Mirror Tool", "Modify", "", () => ActiveToolId = "mirror"),
-            new("Linear Pattern", "Modify", "", ToolHud.ToggleLinearPattern),
-            new("Circular Pattern", "Modify", "", ToolHud.ToggleCircularPattern),
-            new("Dimension Tool", "Dimensions", "D", () => ActiveToolId = "dimension"),
-            new("Coincident Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Coincident")),
-            new("Fix Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Fix")),
-            new("Point On Line Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("PointOnLine")),
-            new("Point On Circle Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("PointOnCircle")),
-            new("Horizontal Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Horizontal")),
-            new("Vertical Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Vertical")),
-            new("Parallel Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Parallel")),
-            new("Perpendicular Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Perpendicular")),
-            new("Tangent Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Tangent")),
-            new("Concentric Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Concentric")),
-            new("Equal Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Equal")),
-            new("Midpoint Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Midpoint")),
-            new("Symmetric Constraint", "Constraints", "", () => ConstraintsInspector.ApplyConstraint("Symmetric")),
-            new("Text Note Tool", "Annotations", "", () => ActiveToolId = "textnote"),
-            new("Leader Callout Tool", "Annotations", "", () => ActiveToolId = "leader"),
-            new("Add Center Mark", "Annotations", "", AnnotationsInspector.AddCenterMark),
-            new("Add CenterLine", "Annotations", "", AnnotationsInspector.AddCenterLine),
-            new("Add Hatch Region", "Annotations", "", AnnotationsInspector.AddHatch),
-            new("Add Paper Sheet", "Sheets", "", () => SheetsPanel.AddSheetCommand.Execute(null)),
-            new("Add Parameter", "Parameters", "", () => ParametersPanel.AddParameterCommand.Execute(null)),
-            new("Add Layer", "Layers", "", () => LayersPanel.AddLayerCommand.Execute(null)),
-            new("Calibrate Reference Image", "Image", "", () => ActiveToolId = "calibrate_image"),
-            new("Toggle Construction", "Mode", "X", () => IsConstructionMode = !IsConstructionMode),
-            new("Design View", "View", "", () => IsCamView = false),
-            new("Clean CAM View", "View", "", () => IsCamView = true),
-            new("Zoom to Fit", "View", "Z", ZoomToFit),
-            new("Toggle Print Lineweights", "View", "", () => PrintLineweights = !PrintLineweights),
-            new("Highlight DOF Issues", "View", "", HighlightDofIssues),
-            new("New Drawing Tab", "File", "Ctrl+N", NewTab),
-            new("Open .p2d...", "File", "Ctrl+O", () => _ = OpenAsync()),
-            new("Save", "File", "Ctrl+S", () => _ = SaveAsync()),
-            new("Save As...", "File", "Ctrl+Shift+S", () => _ = SaveAsAsync()),
-            new("Export CAM DXF...", "Export", "", () => _ = ExportAsync("dxf|cam")),
-            new("Export CAM SVG...", "Export", "", () => _ = ExportAsync("svg|cam")),
-            new("Export Vector PDF...", "Export", "", () => _ = ExportAsync("pdf|full")),
-            new("Undo", "Edit", "Ctrl+Z", Undo),
-            new("Redo", "Edit", "Ctrl+Y", Redo),
-            new("Select All", "Edit", "Ctrl+A", SelectAll),
-            new("Delete Selection", "Edit", "Del", SelectionInspector.DeleteSelection),
-            new("Check for Updates", "Help", "", () => _ = Updates.CheckForUpdatesCommand.ExecuteAsync(null))
-        ]);
     }
 }

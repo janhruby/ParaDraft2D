@@ -15,7 +15,6 @@
         ExtendClientAreaTitleBarHeightHint="40"
         chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton,MaximizeButton,CloseButton">
   <Window.KeyBindings>
-    <KeyBinding Gesture="Ctrl+K" Command="{Binding ToggleCommandPaletteCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewTabCommand}" />
@@ -69,7 +68,6 @@
                                  Camera="{Binding ActiveTab.Camera, Mode=TwoWay}"
                                  RenderOptions="{Binding CurrentRenderOptions}"
                                  ToolManager="{Binding ActiveTab.Tools}"
-                                 IsShortcutBlocked="{Binding CommandPalette.IsOpen}"
                                  CursorMovedCommand="{Binding UpdateCursorCommand}"
                                  HudUpdatedCommand="{Binding SyncHudCommand}"
                                  InteractionCommittedCommand="{Binding CommitViewportInteractionCommand}"

@@ -66,12 +66,5 @@ public static partial class CadIconCatalog
             new IconPolyline([(3.5, 12.5), (3.5, 16.5), (16.5, 16.5), (16.5, 12.5)]),
             new IconLine(10.0, 13.0, 10.0, 3.5, IconStrokeStyle.Accent, 1.2),
             new IconPolyline([(6.5, 6.8), (10.0, 3.3), (13.5, 6.8)], Style: IconStrokeStyle.Accent, ThicknessScale: 1.2));
-
-        Register(
-            map,
-            "command_palette",
-            new IconRect(2.5, 3.5, 15.0, 13.0, 2.0),
-            new IconPolyline([(5.5, 7.5), (8.2, 10.0), (5.5, 12.5)], Style: IconStrokeStyle.Accent, ThicknessScale: 1.2),
-            new IconLine(9.5, 12.5, 14.5, 12.5, IconStrokeStyle.Accent, 1.2));
     }
 }

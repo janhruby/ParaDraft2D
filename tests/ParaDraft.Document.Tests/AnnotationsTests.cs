@@ -5,7 +5,7 @@ using Xunit;
 
 namespace ParaDraft.Document.Tests;
 
-public class AnnotationsAndSheetsTests
+public class AnnotationsTests
 {
     [Fact]
     public void DimensionFormatter_AllToleranceModesUnitOverrideAndDrivenParens_FormatAccurately()
@@ -130,27 +130,5 @@ public class AnnotationsAndSheetsTests
         double expectedArea2 = 80.0 * 20.0 - Math.PI * 25.0;
         g2.NetAreaMm2.ShouldBe(expectedArea2, 1e-6);
         g2.PatternLines.Count.ShouldBeGreaterThan(g1.PatternLines.Count);
-    }
-
-    [Fact]
-    public void PaperSheetService_StandardSizesScaleAndTransforms_AreExact()
-    {
-        var doc = CadDocument.CreateDefault();
-        PaperSheet a4 = PaperSheetService.CreateSheet("Sheet 1", PaperStandardSize.A4, SheetOrientation.Landscape, 1, 2, -50, -50);
-        doc.Sheets.Add(a4);
-
-        a4.WidthMm.ShouldBe(297.0, 1e-9);
-        a4.HeightMm.ShouldBe(210.0, 1e-9);
-        PaperSheetService.GetScaleText(a4).ShouldBe("1:2");
-        PaperSheetService.GetSheetIndexText(doc, a4).ShouldBe("1 / 1");
-
-        BoundingBox2D wb = PaperSheetService.GetWorldBounds(a4);
-        wb.Width.ShouldBe(594.0, 1e-9);
-        wb.Height.ShouldBe(420.0, 1e-9);
-
-        Vec2 paperPt = PaperSheetService.WorldToPaper(a4, new Vec2(50, 50));
-        paperPt.X.ShouldBe(50.0, 1e-9);
-        paperPt.Y.ShouldBe(50.0, 1e-9);
-        PaperSheetService.PaperToWorld(a4, paperPt).AlmostEquals(new Vec2(50, 50)).ShouldBeTrue();
     }
 }

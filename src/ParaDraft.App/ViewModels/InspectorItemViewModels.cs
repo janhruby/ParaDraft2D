@@ -2,8 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed record CommandPaletteEntry(string Title, string Category, string Shortcut, Action Execute);
-
 public sealed record HudFieldCommit(int Index, string Text);
 
 public sealed partial class ParameterItemViewModel : ObservableObject
@@ -87,13 +85,6 @@ public sealed partial class AnnotationItemViewModel : ObservableObject
 {
     public Guid Id { get; init; }
     public string KindLabel { get; init; } = string.Empty;
-    public string Summary { get; init; } = string.Empty;
-}
-
-public sealed partial class SheetItemViewModel : ObservableObject
-{
-    public Guid Id { get; init; }
-    public string Name { get; init; } = string.Empty;
     public string Summary { get; init; } = string.Empty;
 }
 

@@ -165,7 +165,7 @@ public static partial class CadIconCatalog
             new IconPolyline([(5.5, 11.8), (5.3, 14.7), (8.2, 14.5)], Style: IconStrokeStyle.Accent),
             new IconPolyline([(11.8, 5.5), (14.7, 5.3), (14.5, 8.2)], Style: IconStrokeStyle.Accent));
 
-        // Annotations, sheets & image calibration (7)
+        // Annotations & image calibration (6)
         Register(
             map,
             "textnote",
@@ -206,14 +206,6 @@ public static partial class CadIconCatalog
             new IconLine(3.5, 13.5, 13.5, 3.5, IconStrokeStyle.Accent, 0.95),
             new IconLine(6.5, 16.5, 16.5, 6.5, IconStrokeStyle.Accent, 0.95),
             new IconLine(11.5, 16.5, 16.5, 11.5, IconStrokeStyle.Accent, 0.95));
-
-        Register(
-            map,
-            "add_sheet",
-            new IconRect(2.5, 3.5, 15.0, 13.0, 1.0),
-            new IconRect(10.5, 12.0, 7.0, 4.5, Style: IconStrokeStyle.Primary, ThicknessScale: 0.85),
-            new IconLine(7.0, 6.0, 7.0, 11.0, IconStrokeStyle.Accent, 1.25),
-            new IconLine(4.5, 8.5, 9.5, 8.5, IconStrokeStyle.Accent, 1.25));
 
         Register(
             map,

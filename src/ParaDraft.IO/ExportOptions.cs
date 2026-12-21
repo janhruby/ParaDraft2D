@@ -19,8 +19,7 @@ public sealed record ExportOptions(
     ExportPreset Preset = ExportPreset.CamOnly,
     DxfTargetVersion DxfVersion = DxfTargetVersion.AC1024,
     bool SvgHairlineMode = false,
-    double AutoFitMarginMm = 10.0,
-    string? SheetName = null
+    double AutoFitMarginMm = 10.0
 );
 
 internal static class ExportFilter

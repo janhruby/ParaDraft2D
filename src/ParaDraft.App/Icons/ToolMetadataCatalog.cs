@@ -93,20 +93,18 @@ public static class ToolMetadataCatalog
         Add("Radius", "Radius Dimension", "Rad", "", "Constrain the radius of a circle or circular arc.", "Select 1 circle or arc before clicking.");
         Add("Diameter", "Diameter Dimension", "Diam", "", "Constrain the diameter of a circle or circular arc.", "Select 1 circle or arc before clicking.");
 
-        // Annotations, sheets & calibration (7)
-        Add("textnote", "Text Note", "Text", "", "Place a formatted text annotation directly on the drawing sheet or sketch.", "Enter text and font size in the options bar, then click to place.");
+        // Annotations & image calibration (6)
+        Add("textnote", "Text Note", "Text", "", "Place a formatted text annotation directly on the drawing.", "Enter text and font size in the options bar, then click to place.");
         Add("leader", "Leader Callout", "Leader", "", "Place an arrowed leader line pointing from a geometry feature to a text callout.", "Click anchor point on geometry, then click text landing point.");
         Add("center_mark", "Center Mark", "C-Mark", "", "Attach crosshair center marks to selected circles or arcs for manufacturing drawings.", "Select 1 or more circles/arcs before clicking.");
         Add("center_line", "Centerline", "C-Line", "", "Add a dashed symmetry centerline between two selected lines or points.", "Select 2 lines or 2 points before clicking.");
         Add("hatch", "Parametric Hatch", "Hatch", "", "Fill closed sketch profiles with an ANSI/ISO hatch pattern that updates with parameter changes.", "Click to auto-detect closed regions, or select closed entities first.");
-        Add("add_sheet", "Add Paper Sheet", "Sheet+", "", "Create a new ISO/ANSI paper sheet with border and editable title block for PDF printing.");
         Add("calibrate_image", "Calibrate Underlay Image", "Calib", "", "Scale an imported reference underlay image by picking two points of known real-world length.", "Enter known distance, then click 2 reference points on the image.");
 
-        // Header / workspace actions (5)
+        // Header / workspace actions (3)
         Add("view_design", "Design View", "Design", "", "Show all sketch points, construction geometry, constraints, dimensions, and grid.");
         Add("view_cam", "Clean CAM View", "CAM", "", "Preview only CAM-exportable closed profiles and outer contours at 1:1 scale.");
         Add("export", "Export Drawing", "Export", "", "Export the document to DXF, SVG, or vector PDF using CAM-only or Full Drawing presets.");
-        Add("command_palette", "Command Palette", "Cmds", "Ctrl+K", "Search and run any tool, constraint, annotation, view mode, or export command.");
 
         return map;
     }

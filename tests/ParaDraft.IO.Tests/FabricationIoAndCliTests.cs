@@ -133,23 +133,23 @@ public class FabricationIoAndCliTests
     }
 
     [Fact]
-    public void PdfExport_A4PaperSheet_ProducesValidPdfWithExactA4PointDimensions()
+    public void PdfExport_FullDrawing_ProducesValidPdfWithExactAutoFitPointDimensions()
     {
         CadDoc doc = CreateBracketWithArcsAndAnnotations();
-        doc.Sheets.Add(PaperSheetService.CreateSheet("A4 Sheet", PaperStandardSize.A4, SheetOrientation.Portrait));
 
         byte[] pdfBytes = PdfExporter.ExportBytes(doc, new ExportOptions(Preset: ExportPreset.FullDrawing));
         string header = Encoding.ASCII.GetString(pdfBytes, 0, Math.Min(16, pdfBytes.Length));
         header.ShouldStartWith("%PDF-");
 
         string pdfAscii = Encoding.Latin1.GetString(pdfBytes);
-        // Check MediaBox contains A4 width ~595.276 pt (210 mm * 72 / 25.4 = 595.2756 pt)
+        // Bracket geometry is 60x50 mm + default 10 mm margin on each side => 80x70 mm
+        // 80 mm * 72 / 25.4 = 226.772 pt, 70 mm * 72 / 25.4 = 198.425 pt
         Match match = Regex.Match(pdfAscii, @"/MediaBox\s*\[\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*\]");
         match.Success.ShouldBeTrue();
         double widthPt = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
         double heightPt = double.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
-        widthPt.ShouldBe(595.276, 0.5);
-        heightPt.ShouldBe(841.890, 0.5);
+        widthPt.ShouldBe(226.772, 0.5);
+        heightPt.ShouldBe(198.425, 0.5);
     }
 
     [Fact]
