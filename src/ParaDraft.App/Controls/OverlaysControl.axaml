@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             x:Class="ParaDraft.App.Controls.OverlaysControl"
+             x:DataType="vm:MainWindowViewModel">
+  <Panel>
+    <!-- Quick Shortcut Menu (S) -->
+    <Border IsVisible="{Binding IsQuickMenuOpen}"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#1E2430" BorderBrush="#38BDF8" BorderThickness="1.5"
+            CornerRadius="10" Padding="12">
+      <StackPanel Spacing="4" Width="230">
+        <TextBlock Text="Quick Sketch Menu (S)" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,0,0,2" />
+        <ctrl:CadToolButton ToolKey="line" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="line" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="rect2pt" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="rect2pt" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="circle" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="circle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="arc3pt" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="arc3pt" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="slot" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="slot" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="dimension" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="dimension" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="trim" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="trim" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="fillet" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="fillet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="offset" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="offset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+        <ctrl:CadToolButton ToolKey="select" DisplayMode="MenuItem" ActiveToolId="{Binding ActiveToolId}" Command="{Binding SelectToolFromQuickMenuCommand}" CommandParameter="select" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

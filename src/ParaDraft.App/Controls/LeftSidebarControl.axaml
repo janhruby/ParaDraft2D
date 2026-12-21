@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             xmlns:conv="using:ParaDraft.App.Converters"
+             x:Class="ParaDraft.App.Controls.LeftSidebarControl"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Resources>
+    <conv:HexToBrushConverter x:Key="HexBrush" />
+  </UserControl.Resources>
+
+  <Border Background="#161920" BorderBrush="#272D38" BorderThickness="0,0,1,0" Padding="6">
+    <ScrollViewer>
+      <StackPanel Spacing="6">
+        <!-- Parameters -->
+        <Expander Classes="group-drawing" Header="PARAMETERS" IsExpanded="True" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,*,Auto" Margin="0,0,0,2">
+              <TextBox Text="{Binding ParametersPanel.NewParamName}" PlaceholderText="name" FontSize="11" Margin="0,0,3,0" />
+              <TextBox Grid.Column="1" Text="{Binding ParametersPanel.NewParamExpression}" PlaceholderText="expr" FontSize="11" Margin="0,0,3,0" />
+              <Button Grid.Column="2" Content="+" Command="{Binding ParametersPanel.AddParameterCommand}" Padding="8,2" MinHeight="24" VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="11" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding ParametersPanel.Parameters}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ParameterItemViewModel">
+                  <Border Background="#1E232D" CornerRadius="4" Padding="5" Margin="0,0,0,4">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                        <TextBox Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" />
+                        <TextBlock Grid.Column="1" Text="{Binding EvaluatedDisplay}" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" Margin="6,0" />
+                        <Button Grid.Column="2" Content="✓"
+                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.UpdateParameterCommand}"
+                                CommandParameter="{Binding}" Padding="5,2" FontSize="10.5" Margin="0,0,2,0" VerticalAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Apply Parameter Edit" />
+                        <Button Grid.Column="3" Content="×"
+                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.DeleteParameterCommand}"
+                                CommandParameter="{Binding}" Padding="5,2" FontSize="10.5" Foreground="#F87171" VerticalAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Delete Parameter" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,*">
+                        <TextBox Text="{Binding Expression}" FontSize="11" Margin="0,0,3,0" PlaceholderText="expression" />
+                        <TextBox Grid.Column="1" Text="{Binding Comment}" FontSize="10.5" PlaceholderText="comment" />
+                      </Grid>
+                      <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" FontSize="10" Foreground="#EF4444" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Expander>
+
+        <!-- Layers -->
+        <Expander Classes="group-tools" Header="LAYERS" IsExpanded="True" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="4">
+            <Button Content="+ Add Layer" Command="{Binding LayersPanel.AddLayerCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+            <ItemsControl ItemsSource="{Binding LayersPanel.Layers}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LayerItemViewModel">
+                  <Border Background="#1E232D" CornerRadius="4" Padding="5" Margin="0,0,0,4">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                        <Ellipse Width="10" Height="10" Fill="{Binding ColorHex, Converter={StaticResource HexBrush}}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <TextBox Grid.Column="1" Text="{Binding Name}" FontSize="11" />
+                        <ToggleButton Grid.Column="2" Content="Act" IsChecked="{Binding IsActive, Mode=OneWay}"
+                                      Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.SetActiveLayerCommand}"
+                                      CommandParameter="{Binding}" Padding="4,2" FontSize="10" Margin="3,0,2,0" VerticalAlignment="Center" VerticalContentAlignment="Center" />
+                        <Button Grid.Column="3" Content="✓"
+                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.UpdateLayerCommand}"
+                                CommandParameter="{Binding}" Padding="5,2" FontSize="10" Margin="0,0,2,0" VerticalAlignment="Center" VerticalContentAlignment="Center" />
+                        <Button Grid.Column="4" Content="×"
+                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.DeleteLayerCommand}"
+                                CommandParameter="{Binding}" Padding="5,2" FontSize="10" Foreground="#F87171" VerticalAlignment="Center" VerticalContentAlignment="Center" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <CheckBox IsChecked="{Binding IsVisible}" Content="Vis" FontSize="10" />
+                        <CheckBox IsChecked="{Binding IsLocked}" Content="Lock" FontSize="10" />
+                        <CheckBox IsChecked="{Binding IsPrintable}" Content="Prt" FontSize="10" />
+                        <CheckBox IsChecked="{Binding IsCamExportable}" Content="CAM" FontSize="10" />
+                      </StackPanel>
+                      <Grid ColumnDefinitions="*,*">
+                        <TextBox Text="{Binding ColorHex}" FontSize="10" Margin="0,0,3,0" PlaceholderText="#Hex" />
+                        <TextBox Grid.Column="1" Text="{Binding LineWidthMm}" FontSize="10" PlaceholderText="Width mm" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Expander>
+
+        <!-- Reference Images -->
+        <Expander Classes="group-dimensions" Header="REFERENCE IMAGES" IsExpanded="False" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="4">
+            <Button Content="Import Reference Image..." Command="{Binding ReferenceImagesPanel.ImportReferenceImageCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+            <ItemsControl ItemsSource="{Binding ReferenceImagesPanel.ReferenceImages}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReferenceImageItemViewModel">
+                  <Border Background="#1E232D" CornerRadius="4" Padding="5" Margin="0,0,0,4">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
+                        <ctrl:CadToolButton Grid.Column="1"
+                                            ToolKey="calibrate_image"
+                                            DisplayMode="Compact"
+                                            ActiveToolId="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ActiveToolId}"
+                                            Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ReferenceImagesPanel.StartCalibrateImageCommand}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,4,0" />
+                        <Button Grid.Column="2" Content="×"
+                                Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ReferenceImagesPanel.DeleteReferenceImageCommand}"
+                                CommandParameter="{Binding}" Padding="5,2" FontSize="10" Foreground="#F87171" />
+                      </Grid>
+                      <TextBlock Text="{Binding SizeSummary}" FontSize="10" Foreground="#94A3B8" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <Slider Minimum="0.1" Maximum="1.0" Value="{Binding Opacity}" />
+                        <CheckBox Grid.Column="1" IsChecked="{Binding IsLocked}" Content="Lock" FontSize="10" Margin="6,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

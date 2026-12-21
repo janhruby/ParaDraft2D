@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="using:Avalonia.Controls.Chrome"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             x:Class="ParaDraft.App.Controls.WindowChromeBarControl"
+             x:DataType="vm:MainWindowViewModel">
+  <Border x:Name="ChromeBorder"
+          Height="40"
+          Background="#12151C"
+          BorderBrush="#272D38"
+          BorderThickness="0,0,0,1"
+          chrome:WindowDecorationProperties.ElementRole="TitleBar">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <!-- Left: Brand & icon (drag area) + Main Menu (interactive) -->
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Image Source="avares://ParaDraft.App/Assets/ParaDraft2D.png"
+               Width="20"
+               Height="20"
+               VerticalAlignment="Center"
+               Margin="2,0,2,0" />
+        <TextBlock Text="ParaDraft2D"
+                   FontWeight="Bold"
+                   FontSize="12.5"
+                   Foreground="#38BDF8"
+                   VerticalAlignment="Center"
+                   Margin="2,0,4,0" />
+        <ctrl:AppMenuBarControl VerticalAlignment="Center"
+                                chrome:WindowDecorationProperties.ElementRole="User" />
+        <Border Width="1" Height="18" Background="#272D38" Margin="4,0,6,0" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <!-- Center: Document Tabs + New Tab button (empty space remains TitleBar drag handle) -->
+      <ScrollViewer Grid.Column="1"
+                    HorizontalAlignment="Left"
+                    HorizontalScrollBarVisibility="Hidden"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalAlignment="Center"
+                    Background="{x:Null}">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DocumentTabViewModel">
+                <Border Classes="doc-tab"
+                        Classes.active-tab="{Binding IsActive}"
+                        chrome:WindowDecorationProperties.ElementRole="User">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Content="{Binding DisplayTitle}"
+                            Command="{Binding $parent[ctrl:WindowChromeBarControl].((vm:MainWindowViewModel)DataContext).SelectTabCommand}"
+                            CommandParameter="{Binding}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="8,3"
+                            FontSize="11.5" />
+                    <Button Content="×"
+                            Command="{Binding $parent[ctrl:WindowChromeBarControl].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                            CommandParameter="{Binding}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="5,2"
+                            FontSize="11"
+                            Foreground="#94A3B8"
+                            ToolTip.Tip="Close Drawing Tab" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Button Content="+"
+                  Command="{Binding NewTabCommand}"
+                  Classes="cad-tool compact"
+                  Padding="7,3"
+                  FontSize="12"
+                  VerticalAlignment="Center"
+                  ToolTip.Tip="New Drawing Tab (Ctrl+N)"
+                  chrome:WindowDecorationProperties.ElementRole="User" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Right: View mode & Export (spaced clear of window caption buttons) -->
+      <StackPanel Grid.Column="2"
+                  Orientation="Horizontal"
+                  Spacing="4"
+                  VerticalAlignment="Center"
+                  Margin="8,0,0,0"
+                  chrome:WindowDecorationProperties.ElementRole="User">
+        <ctrl:CadToolToggleButton ToolKey="view_design"
+                                  DisplayMode="Compact"
+                                  IsChecked="{Binding !IsCamView}"
+                                  Command="{Binding SetDesignViewCommand}" />
+        <ctrl:CadToolToggleButton ToolKey="view_cam"
+                                  DisplayMode="Compact"
+                                  IsChecked="{Binding IsCamView}"
+                                  Command="{Binding SetCamViewCommand}" />
+        <Button Padding="8,4"
+                Classes="cad-tool compact"
+                ToolTip.Tip="Export the active drawing to DXF, SVG, or vector PDF">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <ctrl:CadIcon IconKey="export" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Export ▾" FontSize="11" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="Export DXF (CAM Only)..." Command="{Binding ExportCommand}" CommandParameter="dxf|cam" />
+              <MenuItem Header="Export DXF (Full Drawing)..." Command="{Binding ExportCommand}" CommandParameter="dxf|full" />
+              <Separator />
+              <MenuItem Header="Export SVG (CAM Only)..." Command="{Binding ExportCommand}" CommandParameter="svg|cam" />
+              <MenuItem Header="Export SVG (Hairline Laser)..." Command="{Binding ExportCommand}" CommandParameter="svg|hairline" />
+              <MenuItem Header="Export SVG (Full Drawing)..." Command="{Binding ExportCommand}" CommandParameter="svg|full" />
+              <Separator />
+              <MenuItem Header="Export PDF (CAM Only)..." Command="{Binding ExportCommand}" CommandParameter="pdf|cam" />
+              <MenuItem Header="Export PDF (Full Drawing)..." Command="{Binding ExportCommand}" CommandParameter="pdf|full" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

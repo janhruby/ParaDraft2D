@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ParaDraft.App.ViewModels"
+             xmlns:ctrl="using:ParaDraft.App.Controls"
+             xmlns:conv="using:ParaDraft.App.Converters"
+             x:Class="ParaDraft.App.Controls.RightInspectorControl"
+             x:DataType="vm:MainWindowViewModel">
+  <UserControl.Resources>
+    <conv:HexToBrushConverter x:Key="HexBrush" />
+  </UserControl.Resources>
+
+  <Border Background="#161920" BorderBrush="#272D38" BorderThickness="1,0,0,0" Padding="6">
+    <ScrollViewer>
+      <StackPanel Spacing="6">
+        <!-- Selection Properties -->
+        <Expander Classes="group-drawing" Header="SELECTION PROPERTIES" IsExpanded="True" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{Binding SelectionInspector.SelectionSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+
+            <StackPanel Spacing="4" IsVisible="{Binding SelectionInspector.HasSinglePointSelection}">
+              <Grid ColumnDefinitions="Auto,*,Auto,*">
+                <TextBlock Text="X:" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Text="{Binding SelectionInspector.SelectedPointX}" IsReadOnly="{Binding SelectionInspector.SelectedPointIsOrigin}" FontSize="11" Margin="0,0,6,0" />
+                <TextBlock Grid.Column="2" Text="Y:" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Grid.Column="3" Text="{Binding SelectionInspector.SelectedPointY}" IsReadOnly="{Binding SelectionInspector.SelectedPointIsOrigin}" FontSize="11" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="3" IsVisible="{Binding SelectionInspector.HasSingleLineSelection}">
+              <TextBlock Text="{Binding SelectionInspector.SelectedLineLengthText, StringFormat='Length: {0}'}" FontSize="11" Foreground="#CBD5E1" />
+              <TextBlock Text="{Binding SelectionInspector.SelectedLineAngleText, StringFormat='Angle: {0}'}" FontSize="11" Foreground="#CBD5E1" />
+            </StackPanel>
+
+            <StackPanel Spacing="4" IsVisible="{Binding SelectionInspector.HasSingleCircleOrArcSelection}">
+              <Grid ColumnDefinitions="Auto,*,Auto,*">
+                <TextBlock Text="R:" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Text="{Binding SelectionInspector.SelectedRadius}" FontSize="11" Margin="0,0,6,0" />
+                <TextBlock Grid.Column="2" Text="Ø:" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox Grid.Column="3" Text="{Binding SelectionInspector.SelectedDiameter}" FontSize="11" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="4" IsVisible="{Binding SelectionInspector.HasAnySelection}">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="Layer:" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding LayersPanel.Layers}" SelectedItem="{Binding SelectionInspector.SelectedEntityLayer}" FontSize="11" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LayerItemViewModel">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <CheckBox IsChecked="{Binding SelectionInspector.SelectedEntityIsConstruction}" Content="Construction Geometry" FontSize="11" />
+              <Grid ColumnDefinitions="*,*">
+                <Button Content="Apply" Command="{Binding SelectionInspector.ApplySelectionPropertiesCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" Margin="0,0,4,0" />
+                <Button Grid.Column="1" Content="Delete" Command="{Binding SelectionInspector.DeleteSelectionCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" Foreground="#F87171" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Expander>
+
+        <!-- Constraints & Dimension Formatting -->
+        <Expander Classes="group-constraints" Header="CONSTRAINTS &amp; DIMENSIONS" IsExpanded="True" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="5">
+            <ListBox ItemsSource="{Binding ConstraintsInspector.ActiveConstraints}" SelectedItem="{Binding ConstraintsInspector.SelectedConstraint}" MaxHeight="180">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ConstraintItemViewModel">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Summary}" Foreground="{Binding StatusColor, Converter={StaticResource HexBrush}}" FontSize="11" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="×"
+                            Command="{Binding $parent[ctrl:RightInspectorControl].((vm:MainWindowViewModel)DataContext).ConstraintsInspector.DeleteConstraintCommand}"
+                            CommandParameter="{Binding}" Padding="4,1" FontSize="10" Foreground="#F87171" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Border Background="#1E232D" CornerRadius="4" Padding="6" IsVisible="{Binding ConstraintsInspector.HasSelectedDimensionalConstraint}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="DIMENSION FORMAT" FontSize="10.5" FontWeight="SemiBold" Foreground="#38BDF8" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding ConstraintsInspector.DimExpression}" PlaceholderText="Expression" FontSize="11" Margin="0,0,4,0" />
+                  <CheckBox Grid.Column="1" IsChecked="{Binding ConstraintsInspector.DimIsDriving}" Content="Driving" FontSize="10.5" VerticalAlignment="Center" />
+                </Grid>
+                <Button Content="Update Dimension" Command="{Binding ConstraintsInspector.ApplySelectedDimensionCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <ComboBox ItemsSource="{Binding ConstraintsInspector.DimensionUnitOverrideChoices}" SelectedItem="{Binding ConstraintsInspector.DimUnitOverride}" FontSize="10.5" Margin="0,0,4,0" />
+                  <TextBox Grid.Column="1" Width="42" Text="{Binding ConstraintsInspector.DimDecimalPlaces}" PlaceholderText="Dec" FontSize="10.5" Margin="0,0,4,0" />
+                  <CheckBox Grid.Column="2" IsChecked="{Binding ConstraintsInspector.DimSuppressTrailingZeros}" Content="No0" FontSize="10" VerticalAlignment="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*">
+                  <TextBox Text="{Binding ConstraintsInspector.DimPrefix}" PlaceholderText="Prefix (e.g. 2x Ø)" FontSize="10.5" Margin="0,0,3,0" />
+                  <TextBox Grid.Column="1" Text="{Binding ConstraintsInspector.DimSuffix}" PlaceholderText="Suffix (e.g. THRU)" FontSize="10.5" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*">
+                  <ComboBox ItemsSource="{Binding ConstraintsInspector.AllToleranceModes}" SelectedItem="{Binding ConstraintsInspector.DimToleranceMode}" FontSize="10.5" Margin="0,0,3,0" />
+                  <TextBox Grid.Column="1" Text="{Binding ConstraintsInspector.DimUpperTolMm}" PlaceholderText="+tol" FontSize="10.5" Margin="0,0,3,0" />
+                  <TextBox Grid.Column="2" Text="{Binding ConstraintsInspector.DimLowerTolMm}" PlaceholderText="-tol" FontSize="10.5" />
+                </Grid>
+                <CheckBox IsChecked="{Binding ConstraintsInspector.DimShowExpressionName}" Content="Show Expression Name" FontSize="10.5" />
+                <Button Content="Apply Format" Command="{Binding ConstraintsInspector.ApplyDimensionFormatCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Expander>
+
+        <!-- Annotations -->
+        <Expander Classes="group-annotations" Header="ANNOTATIONS" IsExpanded="False" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="5">
+            <ListBox ItemsSource="{Binding AnnotationsInspector.Annotations}" SelectedItem="{Binding AnnotationsInspector.SelectedAnnotation}" MaxHeight="130">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AnnotationItemViewModel">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Summary}" FontSize="11" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="×"
+                            Command="{Binding $parent[ctrl:RightInspectorControl].((vm:MainWindowViewModel)DataContext).AnnotationsInspector.DeleteAnnotationCommand}"
+                            CommandParameter="{Binding}" Padding="4,1" FontSize="10" Foreground="#F87171" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Spacing="4" IsVisible="{Binding AnnotationsInspector.HasSelectedTextOrLeader}">
+              <TextBox Text="{Binding AnnotationsInspector.AnnText}" PlaceholderText="Note text" FontSize="11" />
+              <Grid ColumnDefinitions="*,*" IsVisible="{Binding AnnotationsInspector.HasSelectedTextNote}">
+                <TextBox Text="{Binding AnnotationsInspector.AnnFontSizeMm}" PlaceholderText="Font mm" FontSize="10.5" Margin="0,0,3,0" />
+                <TextBox Grid.Column="1" Text="{Binding AnnotationsInspector.AnnRotationDeg}" PlaceholderText="Rot deg" FontSize="10.5" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding AnnotationsInspector.HasSelectedTextNote}">
+                <ComboBox ItemsSource="{Binding AnnotationsInspector.AllTextAlignments}" SelectedItem="{Binding AnnotationsInspector.AnnTextAlignment}" FontSize="10.5" />
+                <CheckBox IsChecked="{Binding AnnotationsInspector.AnnHasBorder}" Content="Border" FontSize="10.5" />
+              </StackPanel>
+              <CheckBox IsVisible="{Binding AnnotationsInspector.HasSelectedLeader}" IsChecked="{Binding AnnotationsInspector.AnnUseDotTerminator}" Content="Dot Terminator" FontSize="10.5" />
+              <Button Content="Apply Annotation" Command="{Binding AnnotationsInspector.ApplyAnnotationEditsCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+            </StackPanel>
+
+            <StackPanel Spacing="4" IsVisible="{Binding AnnotationsInspector.HasSelectedHatch}">
+              <Grid ColumnDefinitions="*,*">
+                <ComboBox ItemsSource="{Binding AnnotationsInspector.AllHatchPatterns}" SelectedItem="{Binding AnnotationsInspector.AnnHatchPattern}" FontSize="10.5" Margin="0,0,3,0" />
+                <TextBox Grid.Column="1" Text="{Binding AnnotationsInspector.AnnHatchScale}" PlaceholderText="Scale" FontSize="10.5" />
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*">
+                <TextBox Text="{Binding AnnotationsInspector.AnnHatchAngleDeg}" PlaceholderText="Angle" FontSize="10.5" Margin="0,0,3,0" />
+                <TextBox Grid.Column="1" Text="{Binding AnnotationsInspector.AnnHatchColorHex}" PlaceholderText="#Hex" FontSize="10.5" Margin="0,0,3,0" />
+                <TextBox Grid.Column="2" Text="{Binding AnnotationsInspector.AnnHatchOpacity}" PlaceholderText="Alpha" FontSize="10.5" />
+              </Grid>
+              <Button Content="Apply Hatch" Command="{Binding AnnotationsInspector.ApplyAnnotationEditsCommand}" HorizontalAlignment="Stretch" Padding="6,3" FontSize="11" />
+            </StackPanel>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>
