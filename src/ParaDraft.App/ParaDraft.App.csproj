@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\ParaDraft2D.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ParaDraft.Core\ParaDraft.Core.csproj" />
+    <ProjectReference Include="..\ParaDraft.Document\ParaDraft.Document.csproj" />
+    <ProjectReference Include="..\ParaDraft.Expressions\ParaDraft.Expressions.csproj" />
+    <ProjectReference Include="..\ParaDraft.IO\ParaDraft.IO.csproj" />
+    <ProjectReference Include="..\ParaDraft.Rendering\ParaDraft.Rendering.csproj" />
+    <ProjectReference Include="..\ParaDraft.Solver\ParaDraft.Solver.csproj" />
+    <ProjectReference Include="..\ParaDraft.Tools\ParaDraft.Tools.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,89 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:vm="using:ParaDraft.App.ViewModels"
+        xmlns:ctrl="using:ParaDraft.App.Controls"
+        x:Name="RootWindow"
+        x:Class="ParaDraft.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="ParaDraft2D"
+        Icon="avares://ParaDraft.App/Assets/ParaDraft2D.ico"
+        Width="1440"
+        Height="900"
+        Background="#0F1115"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton,MaximizeButton,CloseButton">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewTabCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding HandleEscapeCommand}" />
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="{Binding #RootWindow.OffScreenMargin}">
+    <ctrl:WindowChromeBarControl Grid.Row="0" />
+    <ctrl:CadRibbonControl Grid.Row="1" />
+
+    <Border Grid.Row="2"
+            IsVisible="{Binding Updates.IsUpdateBannerVisible}"
+            Background="#162A3E"
+            BorderBrush="#38BDF8"
+            BorderThickness="0,0,0,1"
+            Padding="12,5">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Text="{Binding Updates.UpdateBannerMessage}"
+                   FontSize="12"
+                   Foreground="#E2E8F0"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Content="{Binding Updates.UpdateBannerActionText}"
+                Command="{Binding Updates.ApplyBannerUpdateCommand}"
+                Padding="10,3"
+                Margin="8,0,6,0"
+                FontSize="11.5" />
+        <Button Grid.Column="2"
+                Content="×"
+                Command="{Binding Updates.DismissUpdateBannerCommand}"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="6,2"
+                FontSize="12"
+                Foreground="#94A3B8"
+                ToolTip.Tip="Dismiss update notice" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="3" ColumnDefinitions="265,*,295">
+      <ctrl:LeftSidebarControl Grid.Column="0" />
+
+      <Grid Grid.Column="1">
+        <ctrl:CadViewportControl x:Name="Viewport"
+                                 Document="{Binding CurrentDocument}"
+                                 SolveResult="{Binding CurrentSolveResult}"
+                                 Camera="{Binding ActiveTab.Camera, Mode=TwoWay}"
+                                 RenderOptions="{Binding CurrentRenderOptions}"
+                                 ToolManager="{Binding ActiveTab.Tools}"
+                                 CursorMovedCommand="{Binding UpdateCursorCommand}"
+                                 HudUpdatedCommand="{Binding SyncHudCommand}"
+                                 InteractionCommittedCommand="{Binding CommitViewportInteractionCommand}"
+                                 SelectToolCommand="{Binding SelectToolCommand}"
+                                 ToggleQuickMenuCommand="{Binding ToggleQuickMenuCommand}"
+                                 CloseQuickMenuCommand="{Binding CloseQuickMenuCommand}"
+                                 EscapeCommand="{Binding HandleEscapeCommand}"
+                                 ToggleConstructionCommand="{Binding ToggleConstructionCommand}" />
+
+        <ctrl:InlineHudBarControl DataContext="{Binding ToolHud}" />
+        <ctrl:OverlaysControl />
+      </Grid>
+
+      <ctrl:RightInspectorControl Grid.Column="2" />
+    </Grid>
+
+    <ctrl:StatusBarControl Grid.Row="4" />
+  </Grid>
+</Window>

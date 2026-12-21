@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.116.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ParaDraft.Core\ParaDraft.Core.csproj" />
+    <ProjectReference Include="..\ParaDraft.Document\ParaDraft.Document.csproj" />
+    <ProjectReference Include="..\ParaDraft.Solver\ParaDraft.Solver.csproj" />
+  </ItemGroup>
+</Project>

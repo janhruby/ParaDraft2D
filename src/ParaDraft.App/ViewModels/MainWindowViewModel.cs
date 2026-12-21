@@ -1,0 +1,637 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ParaDraft.App.Services;
+using ParaDraft.Core;
+using ParaDraft.Document;
+using ParaDraft.IO;
+using ParaDraft.Rendering;
+using ParaDraft.Solver;
+
+namespace ParaDraft.App.ViewModels;
+
+public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHost
+{
+    private readonly AppSettings _settings;
+    private IFileDialogService _fileDialogs = NullFileDialogService.Instance;
+    private IViewportController? _viewport;
+    private bool _isRefreshing;
+
+    public MainWindowViewModel()
+    {
+        _settings = AppSettingsService.Load();
+        _snapEnabled = _settings.SnapEnabled;
+        _printLineweights = _settings.PrintLineweights;
+
+        foreach (string recent in _settings.RecentFiles)
+        {
+            RecentFiles.Add(recent);
+        }
+
+        ToolHud = new ToolHudViewModel(this);
+        ParametersPanel = new ParametersPanelViewModel(this);
+        LayersPanel = new LayersPanelViewModel(this);
+        ReferenceImagesPanel = new ReferenceImagesPanelViewModel(this);
+        SelectionInspector = new SelectionInspectorViewModel(this, LayersPanel);
+        ConstraintsInspector = new ConstraintsInspectorViewModel(this, ToolHud);
+        AnnotationsInspector = new AnnotationsInspectorViewModel(this);
+        Updates = new AppUpdateViewModel(this, _settings);
+
+        CadDocument initialDoc = CadDocument.CreateDefault("Drawing 1");
+        initialDoc.DefaultUnit = _settings.DefaultUnit;
+        initialDoc.Grid.MajorStepMm = _settings.GridMajorStepMm;
+        initialDoc.Grid.Subdivisions = _settings.GridSubdivisions;
+        initialDoc.Grid.SnapEnabled = _settings.SnapEnabled;
+
+        var tab = new DocumentTabViewModel(initialDoc);
+        AttachTabCallbacks(tab);
+        Tabs.Add(tab);
+        ActiveTab = tab;
+    }
+
+    public ParametersPanelViewModel ParametersPanel { get; }
+    public LayersPanelViewModel LayersPanel { get; }
+    public ReferenceImagesPanelViewModel ReferenceImagesPanel { get; }
+    public SelectionInspectorViewModel SelectionInspector { get; }
+    public ConstraintsInspectorViewModel ConstraintsInspector { get; }
+    public AnnotationsInspectorViewModel AnnotationsInspector { get; }
+    public ToolHudViewModel ToolHud { get; }
+    public AppUpdateViewModel Updates { get; }
+
+    public ObservableCollection<DocumentTabViewModel> Tabs { get; } = [];
+    public ObservableCollection<string> RecentFiles { get; } = [];
+    public IReadOnlyList<DisplayUnit> AllUnits { get; } = Enum.GetValues<DisplayUnit>();
+
+    [ObservableProperty] private DocumentTabViewModel _activeTab = null!;
+    [ObservableProperty] private bool _isCamView;
+    [ObservableProperty] private bool _printLineweights;
+    [ObservableProperty] private bool _showGrid = true;
+    [ObservableProperty] private bool _showConstraintBadges = true;
+    [ObservableProperty] private bool _snapEnabled = true;
+    [ObservableProperty] private string _activeToolId = "select";
+    [ObservableProperty] private bool _isConstructionMode;
+    [ObservableProperty] private double _cursorX;
+    [ObservableProperty] private double _cursorY;
+    [ObservableProperty] private string _cursorXText = "X: 0.00 mm";
+    [ObservableProperty] private string _cursorYText = "Y: 0.00 mm";
+    [ObservableProperty] private string _dofStatusText = "DOF: Fully Constrained (0) ✓";
+    [ObservableProperty] private string _dofStatusColor = "#22C55E";
+    [ObservableProperty] private bool _isQuickMenuOpen;
+    [ObservableProperty] private RenderOptions _currentRenderOptions = new();
+    [ObservableProperty] private string _statusMessage = "Ready";
+    [ObservableProperty] private DisplayUnit _selectedUnit = DisplayUnit.Millimeters;
+    [ObservableProperty] private double _gridMajorStepMm = 10.0;
+    [ObservableProperty] private int _gridSubdivisions = 5;
+
+    public CadDocument CurrentDocument => ActiveTab.Session.Document;
+    public SolveResult? CurrentSolveResult => ActiveTab.Session.LastSolveResult;
+
+    public void AttachServices(
+        IFileDialogService fileDialogs,
+        IViewportController? viewportController,
+        IAppUpdateService? updateService = null)
+    {
+        _fileDialogs = fileDialogs ?? NullFileDialogService.Instance;
+        _viewport = viewportController;
+        ReferenceImagesPanel.AttachDialogService(_fileDialogs);
+        if (updateService is not null)
+        {
+            Updates.AttachUpdateService(updateService);
+        }
+    }
+
+    // ==================== IWorkspaceHost ====================
+
+    void IWorkspaceHost.NotifyDocumentChanged(bool markDirty)
+    {
+        if (markDirty) ActiveTab.IsDirty = true;
+        RefreshFromActiveTab();
+        _viewport?.InvalidateViewport();
+    }
+
+    void IWorkspaceHost.SetStatus(string message) => StatusMessage = message;
+    void IWorkspaceHost.SelectTool(string toolId) => ActiveToolId = toolId;
+    void IWorkspaceHost.InvalidateViewport() => _viewport?.InvalidateViewport();
+    void IWorkspaceHost.UpdateRenderOptions() => UpdateRenderOptions();
+    void IWorkspaceHost.FocusViewport() => _viewport?.FocusViewport();
+    void IWorkspaceHost.SyncHud() => ToolHud.SyncHudFromActiveTab();
+
+    // ==================== PROPERTY HOOKS ====================
+
+    private void AttachTabCallbacks(DocumentTabViewModel tab) =>
+        tab.ToolContext.NotifyStatus ??= msg => StatusMessage = msg;
+
+    partial void OnActiveTabChanged(DocumentTabViewModel value)
+    {
+        foreach (DocumentTabViewModel tab in Tabs)
+        {
+            tab.IsActive = ReferenceEquals(tab, value);
+        }
+
+        AttachTabCallbacks(value);
+        value.Tools.Activate(ActiveToolId);
+        value.ToolContext.IsConstructionMode = IsConstructionMode;
+        ToolHud.SyncToolOptionsToContext();
+        RefreshFromActiveTab();
+        ToolHud.SyncHudFromActiveTab();
+    }
+
+    partial void OnActiveToolIdChanged(string value)
+    {
+        if (ActiveTab is null) return;
+        ToolHud.SyncToolOptionsToContext();
+        ActiveTab.Tools.Activate(value);
+        ToolHud.UpdateToolFlagsAndHints();
+        ToolHud.SyncHudFromActiveTab();
+        if (!string.Equals(value, "select", StringComparison.OrdinalIgnoreCase))
+        {
+            _viewport?.FocusViewport();
+        }
+    }
+
+    partial void OnIsConstructionModeChanged(bool value)
+    {
+        if (ActiveTab is not null) ActiveTab.ToolContext.IsConstructionMode = value;
+    }
+
+    partial void OnIsCamViewChanged(bool value) => UpdateRenderOptions();
+    partial void OnShowGridChanged(bool value) => UpdateRenderOptions();
+    partial void OnShowConstraintBadgesChanged(bool value) => UpdateRenderOptions();
+
+    partial void OnPrintLineweightsChanged(bool value)
+    {
+        _settings.PrintLineweights = value;
+        AppSettingsService.Save(_settings);
+        UpdateRenderOptions();
+    }
+
+    partial void OnSnapEnabledChanged(bool value)
+    {
+        if (_isRefreshing) return;
+        _settings.SnapEnabled = value;
+        if (ActiveTab is not null && CurrentDocument.Grid.SnapEnabled != value)
+        {
+            ActiveTab.Session.History.Execute(new UpdateDocumentSettingsCommand(null, null, null, value, "Toggle Snap"));
+            ActiveTab.IsDirty = true;
+        }
+        AppSettingsService.Save(_settings);
+    }
+
+    partial void OnSelectedUnitChanged(DisplayUnit value)
+    {
+        if (_isRefreshing || ActiveTab is null) return;
+        if (CurrentDocument.DefaultUnit != value)
+        {
+            ApplyDocumentSettings();
+        }
+    }
+
+    // ==================== FILE & TAB COMMANDS ====================
+
+    [RelayCommand]
+    private void NewTab()
+    {
+        var doc = CadDocument.CreateDefault($"Drawing {Tabs.Count + 1}");
+        doc.DefaultUnit = SelectedUnit;
+        doc.Grid.MajorStepMm = GridMajorStepMm;
+        doc.Grid.Subdivisions = GridSubdivisions;
+        doc.Grid.SnapEnabled = SnapEnabled;
+
+        var tab = new DocumentTabViewModel(doc);
+        AttachTabCallbacks(tab);
+        Tabs.Add(tab);
+        ActiveTab = tab;
+        StatusMessage = $"Created {doc.Name}";
+    }
+
+    [RelayCommand]
+    private void CloseTab(DocumentTabViewModel? tab)
+    {
+        tab ??= ActiveTab;
+        if (tab is null) return;
+
+        int idx = Tabs.IndexOf(tab);
+        Tabs.Remove(tab);
+        if (Tabs.Count == 0)
+        {
+            NewTab();
+            return;
+        }
+        if (ReferenceEquals(ActiveTab, tab))
+        {
+            ActiveTab = Tabs[Math.Clamp(idx - 1, 0, Tabs.Count - 1)];
+        }
+    }
+
+    [RelayCommand]
+    private void SelectTab(DocumentTabViewModel tab) => ActiveTab = tab;
+
+    [RelayCommand]
+    private async Task OpenAsync()
+    {
+        string? path = await _fileDialogs.OpenFileAsync("Open ParaDraft2D Document", "ParaDraft2D Drawing", ["*.p2d"]);
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            OpenDocumentFromPath(path);
+        }
+    }
+
+    [RelayCommand]
+    private Task SaveAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(ActiveTab.FilePath))
+        {
+            SaveActiveTabToPath(ActiveTab.FilePath);
+            return Task.CompletedTask;
+        }
+        return SaveAsAsync();
+    }
+
+    [RelayCommand]
+    private async Task SaveAsAsync()
+    {
+        string baseName = GetSuggestedBaseName();
+        string? path = await _fileDialogs.SaveFileAsync(
+            "Save ParaDraft2D Document", baseName, "p2d", "ParaDraft2D Drawing", ["*.p2d"]);
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            SaveActiveTabToPath(path);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportDxfAsync()
+    {
+        string? path = await _fileDialogs.OpenFileAsync("Import DXF", "DXF Files", ["*.dxf"]);
+        if (!string.IsNullOrWhiteSpace(path)) ImportDxfFromPath(path);
+    }
+
+    [RelayCommand]
+    private async Task ImportSvgAsync()
+    {
+        string? path = await _fileDialogs.OpenFileAsync("Import SVG", "SVG Files", ["*.svg"]);
+        if (!string.IsNullOrWhiteSpace(path)) ImportSvgFromPath(path);
+    }
+
+    [RelayCommand]
+    private async Task ExportAsync(string formatAndPreset)
+    {
+        string[] parts = formatAndPreset.Split('|');
+        if (parts.Length != 2) return;
+
+        string format = parts[0];
+        string mode = parts[1];
+        string? path = await _fileDialogs.SaveFileAsync(
+            $"Export {format.ToUpperInvariant()}",
+            GetSuggestedBaseName(),
+            format,
+            $"{format.ToUpperInvariant()} Files",
+            [$"*.{format}"]);
+
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            ExportPreset preset = mode == "full" ? ExportPreset.FullDrawing : ExportPreset.CamOnly;
+            ExportToPath(format, path, preset, svgHairline: mode == "hairline");
+        }
+    }
+
+    [RelayCommand]
+    private void OpenRecentFile(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return;
+        if (!File.Exists(path))
+        {
+            StatusMessage = $"File not found: {path}";
+            return;
+        }
+        OpenDocumentFromPath(path);
+    }
+
+    public void OpenDocumentFromPath(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        CadDocument doc = P2dSerializer.LoadFromFile(filePath);
+        var tab = new DocumentTabViewModel(doc, filePath) { Title = Path.GetFileName(filePath) };
+        AttachTabCallbacks(tab);
+        Tabs.Add(tab);
+        ActiveTab = tab;
+        AddRecentFile(filePath);
+        _viewport?.ZoomToFit();
+        StatusMessage = $"Opened {filePath}";
+    }
+
+    public void SaveActiveTabToPath(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        P2dSerializer.SaveToFile(CurrentDocument, filePath);
+        ActiveTab.FilePath = filePath;
+        ActiveTab.Title = Path.GetFileName(filePath);
+        ActiveTab.IsDirty = false;
+        AddRecentFile(filePath);
+        StatusMessage = $"Saved {filePath}";
+    }
+
+    public void ImportDxfFromPath(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        CadDocument doc = DxfImporter.ImportFromFile(filePath);
+        var tab = new DocumentTabViewModel(doc) { Title = Path.GetFileName(filePath), IsDirty = true };
+        AttachTabCallbacks(tab);
+        Tabs.Add(tab);
+        ActiveTab = tab;
+        _viewport?.ZoomToFit();
+        StatusMessage = $"Imported DXF: {filePath}";
+    }
+
+    public void ImportSvgFromPath(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        CadDocument doc = SvgImporter.ImportFromFile(filePath);
+        var tab = new DocumentTabViewModel(doc) { Title = Path.GetFileName(filePath), IsDirty = true };
+        AttachTabCallbacks(tab);
+        Tabs.Add(tab);
+        ActiveTab = tab;
+        _viewport?.ZoomToFit();
+        StatusMessage = $"Imported SVG: {filePath}";
+    }
+
+    public void ExportToPath(
+        string format,
+        string filePath,
+        ExportPreset preset,
+        bool svgHairline = false,
+        DxfTargetVersion dxfVersion = DxfTargetVersion.AC1024)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        var options = new ExportOptions(preset, dxfVersion, svgHairline);
+
+        switch (format.ToLowerInvariant())
+        {
+            case "dxf":
+                DxfExporter.ExportToFile(CurrentDocument, filePath, options);
+                break;
+            case "svg":
+                SvgExporter.ExportToFile(CurrentDocument, filePath, options, CurrentSolveResult);
+                break;
+            case "pdf":
+                PdfExporter.ExportToFile(CurrentDocument, filePath, options, CurrentSolveResult);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(format), $"Unsupported export format '{format}'.");
+        }
+        StatusMessage = $"Exported {format.ToUpperInvariant()} ({preset}) to {filePath}";
+    }
+
+    // ==================== SHELL & DOCUMENT COMMANDS ====================
+
+    [RelayCommand] private void SetDesignView() => IsCamView = false;
+    [RelayCommand] private void SetCamView() => IsCamView = true;
+    [RelayCommand] private void ToggleConstruction() => IsConstructionMode = !IsConstructionMode;
+    [RelayCommand] private void SelectTool(string toolId) => ActiveToolId = toolId;
+    [RelayCommand] private void ZoomToFit() => _viewport?.ZoomToFit();
+    [RelayCommand] private void SyncHud() => ToolHud.SyncHudFromActiveTab();
+    [RelayCommand] private void CommitViewportInteraction()
+    {
+        ToolHud.SyncHudFromActiveTab();
+        RefreshFromActiveTab();
+    }
+
+    [RelayCommand]
+    private void ToggleQuickMenu()
+    {
+        IsQuickMenuOpen = !IsQuickMenuOpen;
+    }
+
+    [RelayCommand]
+    private void CloseQuickMenu() => IsQuickMenuOpen = false;
+
+    [RelayCommand]
+    private void HandleEscape()
+    {
+        if (IsQuickMenuOpen)
+        {
+            IsQuickMenuOpen = false;
+            return;
+        }
+
+        if (ToolHud.ClosePatternPanels())
+        {
+            return;
+        }
+
+        if (ActiveTab.Tools.HandleEscape())
+        {
+            ToolHud.SyncHudFromActiveTab();
+            RefreshFromActiveTab();
+            _viewport?.InvalidateViewport();
+            return;
+        }
+
+        if (!string.Equals(ActiveToolId, "select", StringComparison.OrdinalIgnoreCase))
+        {
+            ActiveToolId = "select";
+            _viewport?.FocusViewport();
+        }
+    }
+
+    [RelayCommand]
+    private void SelectToolFromQuickMenu(string toolId)
+    {
+        ActiveToolId = toolId;
+        IsQuickMenuOpen = false;
+    }
+
+    [RelayCommand]
+    private void Undo()
+    {
+        if (ActiveTab.Session.History.Undo())
+        {
+            ActiveTab.IsDirty = true;
+            RefreshFromActiveTab();
+            StatusMessage = "Undo";
+        }
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (ActiveTab.Session.History.Redo())
+        {
+            ActiveTab.IsDirty = true;
+            RefreshFromActiveTab();
+            StatusMessage = "Redo";
+        }
+    }
+
+    [RelayCommand]
+    private void SelectAll()
+    {
+        ActiveTab.SelectedEntityIds.Clear();
+        foreach (SketchEntity e in CurrentDocument.Entities)
+        {
+            if (e is PointEntity pt && pt.IsOrigin) continue;
+            if (CurrentDocument.GetLayer(e.LayerId) is { IsVisible: false } or { IsLocked: true }) continue;
+            ActiveTab.SelectedEntityIds.Add(e.Id);
+        }
+        RefreshFromActiveTab();
+    }
+
+    [RelayCommand]
+    private void SetDisplayUnit(DisplayUnit unit) => SelectedUnit = unit;
+
+    [RelayCommand]
+    private void ApplyDocumentSettings()
+    {
+        ActiveTab.Session.History.Execute(new UpdateDocumentSettingsCommand(
+            SelectedUnit, GridMajorStepMm, GridSubdivisions, SnapEnabled, "Update Document Settings"));
+        _settings.DefaultUnit = SelectedUnit;
+        _settings.GridMajorStepMm = GridMajorStepMm;
+        _settings.GridSubdivisions = GridSubdivisions;
+        _settings.SnapEnabled = SnapEnabled;
+        AppSettingsService.Save(_settings);
+        ActiveTab.IsDirty = true;
+        RefreshFromActiveTab();
+        _viewport?.InvalidateViewport();
+        StatusMessage = $"Document settings updated ({UnitConverter.GetUnitSymbol(SelectedUnit)}, grid {GridMajorStepMm:F1} mm).";
+    }
+
+    [RelayCommand]
+    private void HighlightDofIssues()
+    {
+        ActiveTab.HighlightedEntityIds.Clear();
+        SolveResult? res = CurrentSolveResult;
+        if (res is null) return;
+
+        bool hasConflicts = res.ConflictingConstraintIds.Count > 0;
+        foreach (var (id, state) in res.EntityStates)
+        {
+            if ((hasConflicts && state == EntityConstraintState.Conflicting) ||
+                (!hasConflicts && state == EntityConstraintState.UnderConstrained))
+            {
+                ActiveTab.HighlightedEntityIds.Add(id);
+            }
+        }
+
+        if (hasConflicts && ActiveTab.HighlightedEntityIds.Count > 0)
+        {
+            _viewport?.ZoomToEntities(ActiveTab.HighlightedEntityIds.ToList());
+            StatusMessage = $"Isolated {res.ConflictingConstraintIds.Count} conflicting constraint(s).";
+        }
+        else if (ActiveTab.HighlightedEntityIds.Count > 0)
+        {
+            StatusMessage = $"Highlighted {ActiveTab.HighlightedEntityIds.Count} under-constrained entity(s).";
+        }
+        else
+        {
+            StatusMessage = "Sketch is fully constrained.";
+        }
+        UpdateRenderOptions();
+    }
+
+    [RelayCommand]
+    public void UpdateCursor(Vec2 world)
+    {
+        CursorX = world.X;
+        CursorY = world.Y;
+        string sym = UnitConverter.GetUnitSymbol(CurrentDocument.DefaultUnit);
+        CursorXText = $"X: {UnitConverter.FromMillimeters(world.X, CurrentDocument.DefaultUnit):F2} {sym}";
+        CursorYText = $"Y: {UnitConverter.FromMillimeters(world.Y, CurrentDocument.DefaultUnit):F2} {sym}";
+    }
+
+    public void RefreshFromActiveTab()
+    {
+        _isRefreshing = true;
+        CadDocument doc = ActiveTab.Session.Document;
+        SolveResult? res = ActiveTab.Session.LastSolveResult;
+
+        SelectedUnit = doc.DefaultUnit;
+        GridMajorStepMm = doc.Grid.MajorStepMm;
+        GridSubdivisions = doc.Grid.Subdivisions;
+        SnapEnabled = doc.Grid.SnapEnabled;
+        _isRefreshing = false;
+
+        ParametersPanel.Refresh();
+        LayersPanel.Refresh();
+        ConstraintsInspector.Refresh();
+        AnnotationsInspector.Refresh();
+        ReferenceImagesPanel.Refresh();
+        SelectionInspector.Refresh();
+        UpdateDofBadge(res);
+        UpdateRenderOptions();
+
+        OnPropertyChanged(nameof(CurrentDocument));
+        OnPropertyChanged(nameof(CurrentSolveResult));
+    }
+
+    public void UpdateRenderOptions()
+    {
+        var highlighted = new HashSet<Guid>(ActiveTab.HighlightedEntityIds);
+        if (ActiveTab.SelectedConstraintIds.Count > 0)
+        {
+            foreach (ConstraintDefinition c in CurrentDocument.Constraints)
+            {
+                if (ActiveTab.SelectedConstraintIds.Contains(c.Id))
+                {
+                    foreach (Guid eid in c.EntityIds)
+                    {
+                        highlighted.Add(eid);
+                    }
+                }
+            }
+        }
+
+        CurrentRenderOptions = new RenderOptions
+        {
+            Theme = RenderTheme.Dark,
+            IsCamView = IsCamView,
+            PrintLineweights = PrintLineweights,
+            ShowGrid = ShowGrid,
+            ShowConstraintBadges = !IsCamView && ShowConstraintBadges,
+            ShowPoints = !IsCamView,
+            SelectedEntityIds = new HashSet<Guid>(ActiveTab.SelectedEntityIds),
+            HoveredEntityId = ActiveTab.ToolContext.HoveredEntityId,
+            HighlightedEntityIds = highlighted,
+            SelectedConstraintIds = new HashSet<Guid>(ActiveTab.SelectedConstraintIds),
+            HoveredConstraintId = ActiveTab.ToolContext.HoveredConstraintId
+        };
+    }
+
+    private void UpdateDofBadge(SolveResult? res)
+    {
+        if (res is null)
+        {
+            DofStatusText = "DOF: --";
+            DofStatusColor = "#94A3B8";
+            return;
+        }
+
+        (DofStatusText, DofStatusColor) = res.Status switch
+        {
+            SolveStatus.FullyConstrained => ("DOF: Fully Constrained (0) ✓", "#22C55E"),
+            SolveStatus.UnderConstrained => ($"DOF: Under Constrained ({res.DegreesOfFreedom})", "#60A5FA"),
+            SolveStatus.OverConstrainedRedundant => ($"Redundant ({res.RedundantConstraintIds.Count}) | DOF: {res.DegreesOfFreedom}", "#F59E0B"),
+            SolveStatus.Conflicting => ($"Conflicting ({res.ConflictingConstraintIds.Count})", "#EF4444"),
+            _ => ($"{res.Status} ({res.DegreesOfFreedom})", "#F59E0B")
+        };
+    }
+
+    private string GetSuggestedBaseName()
+    {
+        string baseName = Path.GetFileNameWithoutExtension(CurrentDocument.Name);
+        return string.IsNullOrWhiteSpace(baseName) ? "drawing" : baseName;
+    }
+
+    private void AddRecentFile(string filePath)
+    {
+        _settings.RecentFiles.RemoveAll(p => string.Equals(p, filePath, StringComparison.OrdinalIgnoreCase));
+        _settings.RecentFiles.Insert(0, filePath);
+        if (_settings.RecentFiles.Count > 10)
+        {
+            _settings.RecentFiles.RemoveRange(10, _settings.RecentFiles.Count - 10);
+        }
+
+        RecentFiles.Clear();
+        foreach (string r in _settings.RecentFiles) RecentFiles.Add(r);
+        AppSettingsService.Save(_settings);
+    }
+}
