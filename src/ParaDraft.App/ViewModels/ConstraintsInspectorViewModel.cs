@@ -10,15 +10,20 @@ using ParaDraft.Tools.Modify;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class ConstraintsInspectorViewModel : ObservableObject
+public sealed partial class ConstraintsInspectorViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
+    private readonly IViewportNotificationHost _viewportHost;
     private readonly ToolHudViewModel _toolHud;
     private bool _isRefreshing;
 
-    internal ConstraintsInspectorViewModel(IWorkspaceHost host, ToolHudViewModel toolHud)
+    internal ConstraintsInspectorViewModel(
+        IDocumentWorkspaceHost host,
+        IViewportNotificationHost viewportHost,
+        ToolHudViewModel toolHud)
     {
         _host = host;
+        _viewportHost = viewportHost;
         _toolHud = toolHud;
     }
 
@@ -51,8 +56,8 @@ public sealed partial class ConstraintsInspectorViewModel : ObservableObject
             _host.ActiveTab.SelectedConstraintIds.Add(value.Id);
         }
 
-        _host.UpdateRenderOptions();
-        _host.InvalidateViewport();
+        _viewportHost.UpdateRenderOptions();
+        _viewportHost.InvalidateViewport();
     }
 
     public void Refresh()

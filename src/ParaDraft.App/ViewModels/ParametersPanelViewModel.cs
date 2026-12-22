@@ -7,11 +7,11 @@ using ParaDraft.Document;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class ParametersPanelViewModel : ObservableObject
+public sealed partial class ParametersPanelViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
 
-    internal ParametersPanelViewModel(IWorkspaceHost host)
+    internal ParametersPanelViewModel(IDocumentWorkspaceHost host)
     {
         _host = host;
     }

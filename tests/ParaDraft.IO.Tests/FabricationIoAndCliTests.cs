@@ -220,4 +220,27 @@ public class FabricationIoAndCliTests
             }
         }
     }
+
+    private sealed class StubExporter(string formatId) : IDocumentExporter
+    {
+        public string FormatId { get; } = formatId;
+        public string? LastFilePath { get; private set; }
+        public byte[] ExportBytes(CadDoc document, ExportOptions? options = null, Solver.SolveResult? solveResult = null) => [];
+        public void ExportToFile(CadDoc document, string filePath, ExportOptions? options = null, Solver.SolveResult? solveResult = null) =>
+            LastFilePath = filePath;
+    }
+
+    [Fact]
+    public void DocumentExporterRegistry_SupportsRegisteringCustomExporter()
+    {
+        var registry = DocumentExporterRegistry.CreateDefault();
+        var stub = new StubExporter("gcode");
+        registry.Register(stub);
+
+        var doc = CadDoc.CreateDefault();
+        registry.TryGet("GCODE", out IDocumentExporter resolved).ShouldBeTrue();
+        resolved.ShouldBeSameAs(stub);
+        resolved.ExportToFile(doc, "part.nc");
+        stub.LastFilePath.ShouldBe("part.nc");
+    }
 }

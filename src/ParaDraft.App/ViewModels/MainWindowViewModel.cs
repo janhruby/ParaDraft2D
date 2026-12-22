@@ -12,14 +12,21 @@ namespace ParaDraft.App.ViewModels;
 
 public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHost
 {
+    private readonly IAppSettingsStore _settingsStore;
+    private readonly IWorkspaceDocumentService _documentService;
     private readonly AppSettings _settings;
+    private readonly IWorkspacePanel[] _panels;
     private IFileDialogService _fileDialogs = NullFileDialogService.Instance;
     private IViewportController? _viewport;
     private bool _isRefreshing;
 
-    public MainWindowViewModel()
+    public MainWindowViewModel(
+        IAppSettingsStore? settingsStore = null,
+        IWorkspaceDocumentService? documentService = null)
     {
-        _settings = AppSettingsService.Load();
+        _settingsStore = settingsStore ?? FileAppSettingsStore.Instance;
+        _documentService = documentService ?? new WorkspaceDocumentService();
+        _settings = _settingsStore.Load();
         _snapEnabled = _settings.SnapEnabled;
         _printLineweights = _settings.PrintLineweights;
 
@@ -31,11 +38,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         ToolHud = new ToolHudViewModel(this);
         ParametersPanel = new ParametersPanelViewModel(this);
         LayersPanel = new LayersPanelViewModel(this);
-        ReferenceImagesPanel = new ReferenceImagesPanelViewModel(this);
+        ReferenceImagesPanel = new ReferenceImagesPanelViewModel(this, this);
         SelectionInspector = new SelectionInspectorViewModel(this, LayersPanel);
-        ConstraintsInspector = new ConstraintsInspectorViewModel(this, ToolHud);
+        ConstraintsInspector = new ConstraintsInspectorViewModel(this, this, ToolHud);
         AnnotationsInspector = new AnnotationsInspectorViewModel(this);
-        Updates = new AppUpdateViewModel(this, _settings);
+        Updates = new AppUpdateViewModel(this, _settings, _settingsStore);
+
+        _panels =
+        [
+            ParametersPanel,
+            LayersPanel,
+            ConstraintsInspector,
+            AnnotationsInspector,
+            ReferenceImagesPanel,
+            SelectionInspector
+        ];
 
         CadDocument initialDoc = CadDocument.CreateDefault("Drawing 1");
         initialDoc.DefaultUnit = _settings.DefaultUnit;
@@ -102,19 +119,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
     // ==================== IWorkspaceHost ====================
 
-    void IWorkspaceHost.NotifyDocumentChanged(bool markDirty)
+    void IDocumentWorkspaceHost.NotifyDocumentChanged(bool markDirty)
     {
         if (markDirty) ActiveTab.IsDirty = true;
         RefreshFromActiveTab();
         _viewport?.InvalidateViewport();
     }
 
-    void IWorkspaceHost.SetStatus(string message) => StatusMessage = message;
-    void IWorkspaceHost.SelectTool(string toolId) => ActiveToolId = toolId;
-    void IWorkspaceHost.InvalidateViewport() => _viewport?.InvalidateViewport();
-    void IWorkspaceHost.UpdateRenderOptions() => UpdateRenderOptions();
-    void IWorkspaceHost.FocusViewport() => _viewport?.FocusViewport();
-    void IWorkspaceHost.SyncHud() => ToolHud.SyncHudFromActiveTab();
+    void IStatusReporter.SetStatus(string message) => StatusMessage = message;
+    void IToolSelectionHost.SelectTool(string toolId) => ActiveToolId = toolId;
+    void IViewportNotificationHost.InvalidateViewport() => _viewport?.InvalidateViewport();
+    void IViewportNotificationHost.UpdateRenderOptions() => UpdateRenderOptions();
+    void IViewportNotificationHost.FocusViewport() => _viewport?.FocusViewport();
 
     // ==================== PROPERTY HOOKS ====================
 
@@ -161,7 +177,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     partial void OnPrintLineweightsChanged(bool value)
     {
         _settings.PrintLineweights = value;
-        AppSettingsService.Save(_settings);
+        _settingsStore.Save(_settings);
         UpdateRenderOptions();
     }
 
@@ -174,7 +190,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
             ActiveTab.Session.History.Execute(new UpdateDocumentSettingsCommand(null, null, null, value, "Toggle Snap"));
             ActiveTab.IsDirty = true;
         }
-        AppSettingsService.Save(_settings);
+        _settingsStore.Save(_settings);
     }
 
     partial void OnSelectedUnitChanged(DisplayUnit value)
@@ -310,7 +326,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     public void OpenDocumentFromPath(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        CadDocument doc = P2dSerializer.LoadFromFile(filePath);
+        CadDocument doc = _documentService.LoadDocument(filePath);
         var tab = new DocumentTabViewModel(doc, filePath) { Title = Path.GetFileName(filePath) };
         AttachTabCallbacks(tab);
         Tabs.Add(tab);
@@ -323,7 +339,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     public void SaveActiveTabToPath(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        P2dSerializer.SaveToFile(CurrentDocument, filePath);
+        _documentService.SaveDocument(CurrentDocument, filePath);
         ActiveTab.FilePath = filePath;
         ActiveTab.Title = Path.GetFileName(filePath);
         ActiveTab.IsDirty = false;
@@ -334,7 +350,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     public void ImportDxfFromPath(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        CadDocument doc = DxfImporter.ImportFromFile(filePath);
+        CadDocument doc = _documentService.ImportDocument("dxf", filePath);
         var tab = new DocumentTabViewModel(doc) { Title = Path.GetFileName(filePath), IsDirty = true };
         AttachTabCallbacks(tab);
         Tabs.Add(tab);
@@ -346,7 +362,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     public void ImportSvgFromPath(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        CadDocument doc = SvgImporter.ImportFromFile(filePath);
+        CadDocument doc = _documentService.ImportDocument("svg", filePath);
         var tab = new DocumentTabViewModel(doc) { Title = Path.GetFileName(filePath), IsDirty = true };
         AttachTabCallbacks(tab);
         Tabs.Add(tab);
@@ -364,20 +380,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         var options = new ExportOptions(preset, dxfVersion, svgHairline);
-
-        switch (format.ToLowerInvariant())
+        try
         {
-            case "dxf":
-                DxfExporter.ExportToFile(CurrentDocument, filePath, options);
-                break;
-            case "svg":
-                SvgExporter.ExportToFile(CurrentDocument, filePath, options, CurrentSolveResult);
-                break;
-            case "pdf":
-                PdfExporter.ExportToFile(CurrentDocument, filePath, options, CurrentSolveResult);
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(format), $"Unsupported export format '{format}'.");
+            _documentService.ExportDocument(format, CurrentDocument, filePath, options, CurrentSolveResult);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            throw new ArgumentOutOfRangeException(nameof(format), $"Unsupported export format '{format}'.");
         }
         StatusMessage = $"Exported {format.ToUpperInvariant()} ({preset}) to {filePath}";
     }
@@ -488,7 +497,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         _settings.GridMajorStepMm = GridMajorStepMm;
         _settings.GridSubdivisions = GridSubdivisions;
         _settings.SnapEnabled = SnapEnabled;
-        AppSettingsService.Save(_settings);
+        _settingsStore.Save(_settings);
         ActiveTab.IsDirty = true;
         RefreshFromActiveTab();
         _viewport?.InvalidateViewport();
@@ -550,70 +559,25 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
         SnapEnabled = doc.Grid.SnapEnabled;
         _isRefreshing = false;
 
-        ParametersPanel.Refresh();
-        LayersPanel.Refresh();
-        ConstraintsInspector.Refresh();
-        AnnotationsInspector.Refresh();
-        ReferenceImagesPanel.Refresh();
-        SelectionInspector.Refresh();
-        UpdateDofBadge(res);
+        foreach (IWorkspacePanel panel in _panels)
+        {
+            panel.Refresh();
+        }
+        (DofStatusText, DofStatusColor) = WorkspaceRenderStateMapper.FormatDofBadge(res);
         UpdateRenderOptions();
 
         OnPropertyChanged(nameof(CurrentDocument));
         OnPropertyChanged(nameof(CurrentSolveResult));
     }
 
-    public void UpdateRenderOptions()
-    {
-        var highlighted = new HashSet<Guid>(ActiveTab.HighlightedEntityIds);
-        if (ActiveTab.SelectedConstraintIds.Count > 0)
-        {
-            foreach (ConstraintDefinition c in CurrentDocument.Constraints)
-            {
-                if (ActiveTab.SelectedConstraintIds.Contains(c.Id))
-                {
-                    foreach (Guid eid in c.EntityIds)
-                    {
-                        highlighted.Add(eid);
-                    }
-                }
-            }
-        }
-
-        CurrentRenderOptions = new RenderOptions
-        {
-            Theme = RenderTheme.Dark,
-            IsCamView = IsCamView,
-            PrintLineweights = PrintLineweights,
-            ShowGrid = ShowGrid,
-            ShowConstraintBadges = !IsCamView && ShowConstraintBadges,
-            ShowPoints = !IsCamView,
-            SelectedEntityIds = new HashSet<Guid>(ActiveTab.SelectedEntityIds),
-            HoveredEntityId = ActiveTab.ToolContext.HoveredEntityId,
-            HighlightedEntityIds = highlighted,
-            SelectedConstraintIds = new HashSet<Guid>(ActiveTab.SelectedConstraintIds),
-            HoveredConstraintId = ActiveTab.ToolContext.HoveredConstraintId
-        };
-    }
-
-    private void UpdateDofBadge(SolveResult? res)
-    {
-        if (res is null)
-        {
-            DofStatusText = "DOF: --";
-            DofStatusColor = "#94A3B8";
-            return;
-        }
-
-        (DofStatusText, DofStatusColor) = res.Status switch
-        {
-            SolveStatus.FullyConstrained => ("DOF: Fully Constrained (0) ✓", "#22C55E"),
-            SolveStatus.UnderConstrained => ($"DOF: Under Constrained ({res.DegreesOfFreedom})", "#60A5FA"),
-            SolveStatus.OverConstrainedRedundant => ($"Redundant ({res.RedundantConstraintIds.Count}) | DOF: {res.DegreesOfFreedom}", "#F59E0B"),
-            SolveStatus.Conflicting => ($"Conflicting ({res.ConflictingConstraintIds.Count})", "#EF4444"),
-            _ => ($"{res.Status} ({res.DegreesOfFreedom})", "#F59E0B")
-        };
-    }
+    public void UpdateRenderOptions() =>
+        CurrentRenderOptions = WorkspaceRenderStateMapper.BuildRenderOptions(
+            ActiveTab,
+            CurrentDocument,
+            IsCamView,
+            PrintLineweights,
+            ShowGrid,
+            ShowConstraintBadges);
 
     private string GetSuggestedBaseName()
     {
@@ -632,6 +596,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IWorkspaceHo
 
         RecentFiles.Clear();
         foreach (string r in _settings.RecentFiles) RecentFiles.Add(r);
-        AppSettingsService.Save(_settings);
+        _settingsStore.Save(_settings);
     }
 }

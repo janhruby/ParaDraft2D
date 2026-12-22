@@ -5,11 +5,11 @@ using ParaDraft.Document;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class LayersPanelViewModel : ObservableObject
+public sealed partial class LayersPanelViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
 
-    internal LayersPanelViewModel(IWorkspaceHost host)
+    internal LayersPanelViewModel(IDocumentWorkspaceHost host)
     {
         _host = host;
     }

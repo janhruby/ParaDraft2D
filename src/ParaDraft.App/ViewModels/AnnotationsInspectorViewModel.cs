@@ -5,11 +5,11 @@ using ParaDraft.Document;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class AnnotationsInspectorViewModel : ObservableObject
+public sealed partial class AnnotationsInspectorViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
 
-    internal AnnotationsInspectorViewModel(IWorkspaceHost host)
+    internal AnnotationsInspectorViewModel(IDocumentWorkspaceHost host)
     {
         _host = host;
     }

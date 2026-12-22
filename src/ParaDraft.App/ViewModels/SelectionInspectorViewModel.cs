@@ -5,12 +5,12 @@ using ParaDraft.Document;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class SelectionInspectorViewModel : ObservableObject
+public sealed partial class SelectionInspectorViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
     private bool _suppressSelectionLoading;
 
-    internal SelectionInspectorViewModel(IWorkspaceHost host, LayersPanelViewModel layersPanel)
+    internal SelectionInspectorViewModel(IDocumentWorkspaceHost host, LayersPanelViewModel layersPanel)
     {
         _host = host;
         LayersPanel = layersPanel;

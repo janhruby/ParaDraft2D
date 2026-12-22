@@ -236,4 +236,25 @@ public class ModifyOperationsTests
         circPts[1].X.ShouldBe(0.0, 1e-9);
         circPts[1].Y.ShouldBe(10.0, 1e-9);
     }
+
+    private sealed class RecordingOffsetStrategy : IFeatureGroupRegenerationStrategy
+    {
+        public int CallCount { get; private set; }
+        public bool CanHandle(FeatureGroup group) => group is OffsetGroup;
+        public void Regenerate(CadDocument document, FeatureGroup group, IReadOnlyDictionary<string, Expressions.ExpressionValue> resolvedVariables) =>
+            CallCount++;
+    }
+
+    [Fact]
+    public void FeatureGroupRegenerator_InvokesInjectedStrategy()
+    {
+        var doc = CadDocument.CreateDefault();
+        doc.FeatureGroups.Add(new OffsetGroup { OffsetDistanceExpr = "5 mm" });
+
+        var strategy = new RecordingOffsetStrategy();
+        var regenerator = new FeatureGroupRegenerator([strategy]);
+        regenerator.Regenerate(doc, new Dictionary<string, Expressions.ExpressionValue>());
+
+        strategy.CallCount.ShouldBe(1);
+    }
 }

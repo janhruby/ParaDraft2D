@@ -15,7 +15,13 @@ public sealed class AppSettings
     public bool CheckForUpdatesOnStartup { get; set; } = true;
 }
 
-public static class AppSettingsService
+public interface IAppSettingsStore
+{
+    AppSettings Load();
+    void Save(AppSettings settings);
+}
+
+public sealed class FileAppSettingsStore : IAppSettingsStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -23,6 +29,8 @@ public static class AppSettingsService
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         Converters = { new JsonStringEnumConverter() }
     };
+
+    public static FileAppSettingsStore Instance { get; } = new();
 
     public static string GetSettingsFilePath()
     {
@@ -49,7 +57,7 @@ public static class AppSettingsService
         return Path.Combine(baseDir, "ParaDraft2D", "settings.json");
     }
 
-    public static AppSettings Load()
+    public AppSettings Load()
     {
         try
         {
@@ -67,7 +75,7 @@ public static class AppSettingsService
         }
     }
 
-    public static void Save(AppSettings settings)
+    public void Save(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         try
@@ -86,4 +94,11 @@ public static class AppSettingsService
             // Ignore IO errors in restricted/headless environments
         }
     }
+}
+
+public static class AppSettingsService
+{
+    public static string GetSettingsFilePath() => FileAppSettingsStore.GetSettingsFilePath();
+    public static AppSettings Load() => FileAppSettingsStore.Instance.Load();
+    public static void Save(AppSettings settings) => FileAppSettingsStore.Instance.Save(settings);
 }

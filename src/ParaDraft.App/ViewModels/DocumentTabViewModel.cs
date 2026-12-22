@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using ParaDraft.Core;
 using ParaDraft.Document;
+using ParaDraft.Solver;
 using ParaDraft.Tools;
 using ParaDraft.Tools.Modify;
 
@@ -8,9 +9,16 @@ namespace ParaDraft.App.ViewModels;
 
 public sealed partial class DocumentTabViewModel : ObservableObject
 {
-    public DocumentTabViewModel(CadDocument document, string? filePath = null)
+    public DocumentTabViewModel(
+        CadDocument document,
+        string? filePath = null,
+        IConstraintSolver? solver = null,
+        IFeatureGroupRegenerator? featureRegenerator = null)
     {
-        Session = new DocumentSession(document, featureRegenerator: new FeatureGroupRegenerator());
+        Session = new DocumentSession(
+            document,
+            solver: solver,
+            featureRegenerator: featureRegenerator ?? new FeatureGroupRegenerator());
         _title = document.Name;
         _filePath = filePath;
         _activeLayerId = document.Layers.FirstOrDefault()?.Id ?? Guid.Empty;

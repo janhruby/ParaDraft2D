@@ -2,17 +2,36 @@ using ParaDraft.Document;
 
 namespace ParaDraft.App.ViewModels;
 
-internal interface IWorkspaceHost
+internal interface IStatusReporter
+{
+    void SetStatus(string message);
+}
+
+internal interface IDocumentWorkspaceHost : IStatusReporter
 {
     DocumentTabViewModel ActiveTab { get; }
     CadDocument CurrentDocument { get; }
-    string ActiveToolId { get; }
-
     void NotifyDocumentChanged(bool markDirty = true);
-    void SetStatus(string message);
-    void SelectTool(string toolId);
+}
+
+internal interface IViewportNotificationHost
+{
     void InvalidateViewport();
     void UpdateRenderOptions();
     void FocusViewport();
-    void SyncHud();
+}
+
+internal interface IToolSelectionHost
+{
+    string ActiveToolId { get; }
+    void SelectTool(string toolId);
+}
+
+internal interface IWorkspaceHost : IDocumentWorkspaceHost, IViewportNotificationHost, IToolSelectionHost
+{
+}
+
+internal interface IWorkspacePanel
+{
+    void Refresh();
 }

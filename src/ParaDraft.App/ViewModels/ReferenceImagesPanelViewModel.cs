@@ -7,14 +7,16 @@ using ParaDraft.IO;
 
 namespace ParaDraft.App.ViewModels;
 
-public sealed partial class ReferenceImagesPanelViewModel : ObservableObject
+public sealed partial class ReferenceImagesPanelViewModel : ObservableObject, IWorkspacePanel
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IDocumentWorkspaceHost _host;
+    private readonly IToolSelectionHost _toolHost;
     private IFileDialogService _fileDialogs = NullFileDialogService.Instance;
 
-    internal ReferenceImagesPanelViewModel(IWorkspaceHost host)
+    internal ReferenceImagesPanelViewModel(IDocumentWorkspaceHost host, IToolSelectionHost toolHost)
     {
         _host = host;
+        _toolHost = toolHost;
     }
 
     public ObservableCollection<ReferenceImageItemViewModel> ReferenceImages { get; } = [];
@@ -70,7 +72,7 @@ public sealed partial class ReferenceImagesPanelViewModel : ObservableObject
     {
         if (item is null) return;
         _host.ActiveTab.ToolContext.Options.CalibrateImageId = item.Id;
-        _host.SelectTool("calibrate_image");
+        _toolHost.SelectTool("calibrate_image");
     }
 
     private void CommitReferenceImageChange(ReferenceImageItemViewModel item)

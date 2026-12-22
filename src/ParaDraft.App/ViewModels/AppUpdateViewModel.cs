@@ -8,16 +8,18 @@ namespace ParaDraft.App.ViewModels;
 
 public sealed partial class AppUpdateViewModel : ObservableObject
 {
-    private readonly IWorkspaceHost _host;
+    private readonly IStatusReporter _host;
     private readonly AppSettings _settings;
+    private readonly IAppSettingsStore _settingsStore;
     private IAppUpdateService _updateService = NullAppUpdateService.Instance;
     private string? _availableUpdateVersion;
     private string? _availableReleaseUrl;
 
-    internal AppUpdateViewModel(IWorkspaceHost host, AppSettings settings)
+    internal AppUpdateViewModel(IStatusReporter host, AppSettings settings, IAppSettingsStore settingsStore)
     {
         _host = host;
         _settings = settings;
+        _settingsStore = settingsStore;
         _checkForUpdatesOnStartup = settings.CheckForUpdatesOnStartup;
     }
 
@@ -44,7 +46,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
     partial void OnCheckForUpdatesOnStartupChanged(bool value)
     {
         _settings.CheckForUpdatesOnStartup = value;
-        AppSettingsService.Save(_settings);
+        _settingsStore.Save(_settings);
     }
 
     public void AttachUpdateService(IAppUpdateService updateService)

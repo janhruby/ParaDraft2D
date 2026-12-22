@@ -335,4 +335,32 @@ public class MainWindowViewModelTests
         await vm.Updates.CheckForUpdatesCommand.ExecuteAsync(null);
         vm.StatusMessage.ShouldContain("up to date");
     }
+
+    private sealed class InMemorySettingsStore(AppSettings initial) : IAppSettingsStore
+    {
+        private readonly AppSettings _initial = initial;
+        public int SaveCount { get; private set; }
+        public AppSettings LastSaved { get; private set; } = initial;
+        public AppSettings Load() => _initial;
+        public void Save(AppSettings settings)
+        {
+            SaveCount++;
+            LastSaved = settings;
+        }
+    }
+
+    [Fact]
+    public void MainWindowViewModel_PersistsSettingsThroughInjectedStore()
+    {
+        var store = new InMemorySettingsStore(new AppSettings { PrintLineweights = false, CheckForUpdatesOnStartup = true });
+        var vm = new MainWindowViewModel(settingsStore: store);
+
+        vm.PrintLineweights = true;
+        store.SaveCount.ShouldBe(1);
+        store.LastSaved.PrintLineweights.ShouldBeTrue();
+
+        vm.Updates.CheckForUpdatesOnStartup = false;
+        store.SaveCount.ShouldBe(2);
+        store.LastSaved.CheckForUpdatesOnStartup.ShouldBeFalse();
+    }
 }

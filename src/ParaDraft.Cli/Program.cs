@@ -15,8 +15,9 @@ public static class Program
 public static class CliApplication
 {
     private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
+    private static readonly DocumentExporterRegistry DefaultExporters = DocumentExporterRegistry.CreateDefault();
 
-    public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+    public static int Run(string[] args, TextWriter stdout, TextWriter stderr, IDocumentExporterRegistry? exporters = null)
     {
         if (args.Length == 0)
         {
@@ -30,7 +31,7 @@ public static class CliApplication
             return cmd switch
             {
                 "validate" => RunValidate(args[1..], stdout, stderr),
-                "export" => RunExport(args[1..], stdout, stderr),
+                "export" => RunExport(args[1..], stdout, stderr, exporters ?? DefaultExporters),
                 "set-param" => RunSetParam(args[1..], stdout, stderr),
                 _ => UnknownCommand(cmd, stderr)
             };
@@ -67,7 +68,7 @@ public static class CliApplication
         return res.ConflictingConstraintIds.Count == 0 && res.Status != SolveStatus.Diverged ? 0 : 1;
     }
 
-    private static int RunExport(string[] args, TextWriter stdout, TextWriter stderr)
+    private static int RunExport(string[] args, TextWriter stdout, TextWriter stderr, IDocumentExporterRegistry exporters)
     {
         if (args.Length < 1)
         {
@@ -113,21 +114,13 @@ public static class CliApplication
         var session = new DocumentSession(doc, featureRegenerator: new FeatureGroupRegenerator());
         var options = new ExportOptions(Preset: preset);
 
-        switch (format)
+        if (!exporters.TryGet(format, out IDocumentExporter exporter))
         {
-            case "dxf":
-                DxfExporter.ExportToFile(doc, outPath, options);
-                break;
-            case "svg":
-                SvgExporter.ExportToFile(doc, outPath, options, session.LastSolveResult);
-                break;
-            case "pdf":
-                PdfExporter.ExportToFile(doc, outPath, options, session.LastSolveResult);
-                break;
-            default:
-                stderr.WriteLine($"Unsupported format '{format}'. Expected dxf, svg, or pdf.");
-                return 2;
+            stderr.WriteLine($"Unsupported format '{format}'. Expected dxf, svg, or pdf.");
+            return 2;
         }
+
+        exporter.ExportToFile(doc, outPath, options, session.LastSolveResult);
 
         stdout.WriteLine($"Exported {format.ToUpperInvariant()} ({preset}) to {outPath}");
         return 0;
