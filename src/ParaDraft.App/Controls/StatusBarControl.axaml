@@ -10,7 +10,7 @@
 
   <Border Background="#161920" BorderBrush="#272D38" BorderThickness="0,1,0,0" Padding="10,4">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
-      <Button Command="{Binding HighlightDofIssuesCommand}" Background="Transparent" Padding="4,2"
+      <Button Classes="ghost" Command="{Binding HighlightDofIssuesCommand}" Padding="6,2"
               ToolTip.Tip="Sketch degrees-of-freedom solver status. Click to isolate conflicting or under-constrained geometry.">
         <TextBlock Text="{Binding DofStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding DofStatusColor, Converter={StaticResource HexBrush}}" />
       </Button>

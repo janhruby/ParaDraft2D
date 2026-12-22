@@ -36,7 +36,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Button Content="Enter ✓" Command="{Binding CommitHudEnterCommand}" Padding="8,4" FontSize="11" />
+        <Button Classes="primary" Content="Enter ✓" Command="{Binding CommitHudEnterCommand}" Padding="10,4" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsFilletToolActive}" HorizontalAlignment="Center">
@@ -85,7 +85,7 @@
         <TextBox Width="48" Text="{Binding PatternDirY}" PlaceholderText="dy" FontSize="11" VerticalAlignment="Center" />
         <TextBox Width="45" Text="{Binding PatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center" />
         <TextBox Width="80" Text="{Binding PatternSpacingExpr}" PlaceholderText="spacing" FontSize="11" VerticalAlignment="Center" />
-        <Button Content="Apply Pattern" Command="{Binding ApplyLinearPatternCommand}" Padding="8,3" FontSize="11" />
+        <Button Classes="primary" Content="Apply Pattern" Command="{Binding ApplyLinearPatternCommand}" Padding="10,4" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCircularPatternOpen}" HorizontalAlignment="Center">
@@ -93,7 +93,7 @@
         <TextBox Width="45" Text="{Binding CircularPatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center" />
         <TextBox Width="80" Text="{Binding CircularPatternAngleExpr}" PlaceholderText="360 deg" FontSize="11" VerticalAlignment="Center" />
         <CheckBox IsChecked="{Binding CircularPatternEqualSpacing}" Content="Equal" FontSize="11" />
-        <Button Content="Apply Pattern" Command="{Binding ApplyCircularPatternCommand}" Padding="8,3" FontSize="11" />
+        <Button Classes="primary" Content="Apply Pattern" Command="{Binding ApplyCircularPatternCommand}" Padding="10,4" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
     </StackPanel>
   </Border>

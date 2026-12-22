@@ -26,6 +26,52 @@
     <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#8898B0" />
     <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#74849B" />
 
+    <CornerRadius x:Key="ControlCornerRadius">5</CornerRadius>
+
+    <!-- Flat rounded Button lightweight styling resources -->
+    <Thickness x:Key="ButtonBorderThemeThickness">0</Thickness>
+    <Thickness x:Key="ButtonPadding">10,4,10,4</Thickness>
+    <SolidColorBrush x:Key="ButtonBackground" Color="#232B3A" />
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2E384B" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#364359" />
+    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1A202C" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#64748B" />
+
+    <!-- Flat rounded ToggleButton lightweight styling resources -->
+    <Thickness x:Key="ToggleButtonBorderThemeThickness">0</Thickness>
+    <Thickness x:Key="ToggleButtonPadding">8,4,8,4</Thickness>
+    <SolidColorBrush x:Key="ToggleButtonBackground" Color="#232B3A" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#2E384B" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#364359" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundDisabled" Color="#1A202C" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#0284C7" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#0EA5E9" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#0369A1" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedDisabled" Color="#18354A" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedDisabled" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonForeground" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundPressed" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundDisabled" Color="#64748B" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedDisabled" Color="#64748B" />
+
     <ControlTheme x:Key="CadExpanderHeaderToggleTheme" TargetType="ToggleButton">
       <Setter Property="Background" Value="#181E2A" />
       <Setter Property="Foreground" Value="#CBD5E1" />
@@ -98,25 +144,106 @@
   <Application.Styles>
     <FluentTheme />
 
+    <!-- Disable Fluent press-scale jitter for crisp flat clicks -->
+    <Style Selector="Button:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="ToggleButton:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+
+    <!-- Primary action button -->
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#0284C7" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#0EA5E9" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#0369A1" />
+      <Setter Property="Foreground" Value="#F1F5F9" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#18354A" />
+      <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+
+    <!-- Destructive action button -->
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#2D1B22" />
+      <Setter Property="Foreground" Value="#F87171" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#4A1F2B" />
+      <Setter Property="Foreground" Value="#FCA5A5" />
+    </Style>
+    <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#612233" />
+      <Setter Property="Foreground" Value="#FECACA" />
+    </Style>
+    <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1F161A" />
+      <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+
+    <!-- Subtle/ghost flat button -->
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#252C38" />
+      <Setter Property="Foreground" Value="#F8FAFC" />
+    </Style>
+    <Style Selector="Button.ghost:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2E384B" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+
     <Style Selector="Button.cad-tool">
       <Setter Property="Padding" Value="6,4" />
       <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="MinWidth" Value="42" />
-      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="CornerRadius" Value="5" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
     </Style>
 
-    <Style Selector="Button.cad-tool:pointerover">
+    <Style Selector="Button.cad-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#252C38" />
-      <Setter Property="BorderBrush" Value="#374151" />
+    </Style>
+
+    <Style Selector="Button.cad-tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2E384B" />
     </Style>
 
     <Style Selector="Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#1B3B5A" />
-      <Setter Property="BorderBrush" Value="#38BDF8" />
-      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Button.cad-tool.active-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#21486D" />
+    </Style>
+
+    <Style Selector="Button.cad-tool.active-tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#16314B" />
     </Style>
 
     <Style Selector="Button.cad-tool.compact">
@@ -135,21 +262,34 @@
       <Setter Property="Padding" Value="6,4" />
       <Setter Property="Margin" Value="0,0,2,0" />
       <Setter Property="MinWidth" Value="42" />
-      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="CornerRadius" Value="5" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
     </Style>
 
-    <Style Selector="ToggleButton.cad-tool:pointerover">
+    <Style Selector="ToggleButton.cad-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#252C38" />
-      <Setter Property="BorderBrush" Value="#374151" />
     </Style>
 
-    <Style Selector="ToggleButton.cad-tool:checked">
+    <Style Selector="ToggleButton.cad-tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2E384B" />
+    </Style>
+
+    <Style Selector="ToggleButton.cad-tool:checked /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#1B3B5A" />
-      <Setter Property="BorderBrush" Value="#38BDF8" />
-      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="#F8FAFC" />
+    </Style>
+
+    <Style Selector="ToggleButton.cad-tool:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#21486D" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="ToggleButton.cad-tool:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#16314B" />
+      <Setter Property="Foreground" Value="#F1F5F9" />
     </Style>
 
     <Style Selector="ToggleButton.cad-tool.compact">
@@ -192,7 +332,9 @@
     </Style>
     <Style Selector="Border.ribbon-group.group-drawing Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#17344A" />
-      <Setter Property="BorderBrush" Value="#38BDF8" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-drawing Button.cad-tool.active-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1E435F" />
     </Style>
     <Style Selector="Border.ribbon-group.group-drawing Button.ribbon-more">
       <Setter Property="Foreground" Value="#38BDF8" />
@@ -208,11 +350,17 @@
     </Style>
     <Style Selector="Border.ribbon-group.group-tools Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#3D2B10" />
-      <Setter Property="BorderBrush" Value="#F59E0B" />
     </Style>
-    <Style Selector="Border.ribbon-group.group-tools ToggleButton.cad-tool:checked">
+    <Style Selector="Border.ribbon-group.group-tools Button.cad-tool.active-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#4D3715" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-tools ToggleButton.cad-tool:checked /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#3D2B10" />
-      <Setter Property="BorderBrush" Value="#F59E0B" />
+      <Setter Property="Foreground" Value="#F8FAFC" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-tools ToggleButton.cad-tool:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#4D3715" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
     </Style>
     <Style Selector="Border.ribbon-group.group-tools Button.ribbon-more">
       <Setter Property="Foreground" Value="#F59E0B" />
@@ -240,7 +388,9 @@
     </Style>
     <Style Selector="Border.ribbon-group.group-dimensions Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#2E234D" />
-      <Setter Property="BorderBrush" Value="#A78BFA" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-dimensions Button.cad-tool.active-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3B2D61" />
     </Style>
     <Style Selector="Border.ribbon-group.group-dimensions Button.ribbon-more">
       <Setter Property="Foreground" Value="#A78BFA" />
@@ -256,7 +406,9 @@
     </Style>
     <Style Selector="Border.ribbon-group.group-annotations Button.cad-tool.active-tool">
       <Setter Property="Background" Value="#451D2B" />
-      <Setter Property="BorderBrush" Value="#FB7185" />
+    </Style>
+    <Style Selector="Border.ribbon-group.group-annotations Button.cad-tool.active-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#572537" />
     </Style>
     <Style Selector="Border.ribbon-group.group-annotations Button.ribbon-more">
       <Setter Property="Foreground" Value="#FB7185" />

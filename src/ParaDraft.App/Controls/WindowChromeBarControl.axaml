@@ -50,18 +50,16 @@
                         Classes.active-tab="{Binding IsActive}"
                         chrome:WindowDecorationProperties.ElementRole="User">
                   <StackPanel Orientation="Horizontal" Spacing="2">
-                    <Button Content="{Binding DisplayTitle}"
+                    <Button Classes="ghost"
+                            Content="{Binding DisplayTitle}"
                             Command="{Binding $parent[ctrl:WindowChromeBarControl].((vm:MainWindowViewModel)DataContext).SelectTabCommand}"
                             CommandParameter="{Binding}"
-                            Background="Transparent"
-                            BorderThickness="0"
                             Padding="8,3"
                             FontSize="11.5" />
-                    <Button Content="×"
+                    <Button Classes="ghost"
+                            Content="×"
                             Command="{Binding $parent[ctrl:WindowChromeBarControl].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
                             CommandParameter="{Binding}"
-                            Background="Transparent"
-                            BorderThickness="0"
                             Padding="5,2"
                             FontSize="11"
                             Foreground="#94A3B8"
