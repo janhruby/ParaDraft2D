@@ -16,8 +16,10 @@
         <Expander Classes="group-drawing" Header="PARAMETERS" IsExpanded="True" HorizontalAlignment="Stretch">
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,*,Auto" Margin="0,0,0,2">
-              <TextBox Text="{Binding ParametersPanel.NewParamName}" PlaceholderText="name" FontSize="11" Margin="0,0,3,0" />
-              <TextBox Grid.Column="1" Text="{Binding ParametersPanel.NewParamExpression}" PlaceholderText="expr" FontSize="11" Margin="0,0,3,0" />
+              <TextBox Text="{Binding ParametersPanel.NewParamName}" PlaceholderText="name" FontSize="11" Margin="0,0,3,0"
+                       ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ParametersPanel.AddParameterCommand}" />
+              <TextBox Grid.Column="1" Text="{Binding ParametersPanel.NewParamExpression}" PlaceholderText="expr" FontSize="11" Margin="0,0,3,0"
+                       ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ParametersPanel.AddParameterCommand}" />
               <Button Grid.Column="2" Classes="primary" Content="+" Command="{Binding ParametersPanel.AddParameterCommand}" Padding="9,2" MinHeight="24" VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="11" />
             </Grid>
 
@@ -27,7 +29,9 @@
                   <Border Background="#1E232D" CornerRadius="4" Padding="5" Margin="0,0,0,4">
                     <StackPanel Spacing="3">
                       <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                        <TextBox Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" />
+                        <TextBox Text="{Binding Name}" FontSize="11.5" FontWeight="Medium"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.UpdateParameterCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
                         <TextBlock Grid.Column="1" Text="{Binding EvaluatedDisplay}" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" Margin="6,0" />
                         <Button Grid.Column="2" Content="✓"
                                 Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.UpdateParameterCommand}"
@@ -37,8 +41,12 @@
                                 CommandParameter="{Binding}" Padding="6,2" MinHeight="24" FontSize="10.5" VerticalAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Delete Parameter" />
                       </Grid>
                       <Grid ColumnDefinitions="*,*">
-                        <TextBox Text="{Binding Expression}" FontSize="11" Margin="0,0,3,0" PlaceholderText="expression" />
-                        <TextBox Grid.Column="1" Text="{Binding Comment}" FontSize="10.5" PlaceholderText="comment" />
+                        <TextBox Text="{Binding Expression}" FontSize="11" Margin="0,0,3,0" PlaceholderText="expression"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.UpdateParameterCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
+                        <TextBox Grid.Column="1" Text="{Binding Comment}" FontSize="10.5" PlaceholderText="comment"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).ParametersPanel.UpdateParameterCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
                       </Grid>
                       <TextBlock Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" FontSize="10" Foreground="#EF4444" TextWrapping="Wrap" />
                     </StackPanel>
@@ -60,7 +68,9 @@
                     <StackPanel Spacing="3">
                       <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                         <Ellipse Width="10" Height="10" Fill="{Binding ColorHex, Converter={StaticResource HexBrush}}" VerticalAlignment="Center" Margin="0,0,5,0" />
-                        <TextBox Grid.Column="1" Text="{Binding Name}" FontSize="11" />
+                        <TextBox Grid.Column="1" Text="{Binding Name}" FontSize="11"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.UpdateLayerCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
                         <ToggleButton Grid.Column="2" Content="Act" IsChecked="{Binding IsActive, Mode=OneWay}"
                                       Command="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.SetActiveLayerCommand}"
                                       CommandParameter="{Binding}" Padding="6,2" MinHeight="24" FontSize="10" Margin="3,0,2,0" VerticalAlignment="Center" VerticalContentAlignment="Center" />
@@ -78,8 +88,12 @@
                         <CheckBox IsChecked="{Binding IsCamExportable}" Content="CAM" FontSize="10" />
                       </StackPanel>
                       <Grid ColumnDefinitions="*,*">
-                        <TextBox Text="{Binding ColorHex}" FontSize="10" Margin="0,0,3,0" PlaceholderText="#Hex" />
-                        <TextBox Grid.Column="1" Text="{Binding LineWidthMm}" FontSize="10" PlaceholderText="Width mm" />
+                        <TextBox Text="{Binding ColorHex}" FontSize="10" Margin="0,0,3,0" PlaceholderText="#Hex"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.UpdateLayerCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
+                        <TextBox Grid.Column="1" Text="{Binding LineWidthMm}" FontSize="10" PlaceholderText="Width mm"
+                                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding $parent[ctrl:LeftSidebarControl].((vm:MainWindowViewModel)DataContext).LayersPanel.UpdateLayerCommand}"
+                                 ctrl:TextBoxCommitBehavior.EnterCommandParameter="{Binding}" />
                       </Grid>
                     </StackPanel>
                   </Border>

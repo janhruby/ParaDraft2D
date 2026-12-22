@@ -1,3 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using CommunityToolkit.Mvvm.Input;
+using ParaDraft.App.Controls;
 using ParaDraft.App.Services;
 using ParaDraft.App.ViewModels;
 using ParaDraft.Core;
@@ -362,5 +366,82 @@ public class MainWindowViewModelTests
         vm.Updates.CheckForUpdatesOnStartup = false;
         store.SaveCount.ShouldBe(2);
         store.LastSaved.CheckForUpdatesOnStartup.ShouldBeFalse();
+    }
+
+    private sealed class StubViewportController : IViewportController
+    {
+        public int InvalidateCount { get; private set; }
+        public int FocusCount { get; private set; }
+        public void InvalidateViewport() => InvalidateCount++;
+        public void FocusViewport() => FocusCount++;
+        public void ZoomToFit() { }
+        public void ZoomToEntities(IEnumerable<Guid> entityIds) { }
+    }
+
+    [Fact]
+    public void TextBoxCommitBehavior_EnterExecutesCommandAndRespectsGuards()
+    {
+        object? receivedParam = null;
+        int callCount = 0;
+        var command = new RelayCommand<object?>(param =>
+        {
+            callCount++;
+            receivedParam = param;
+        });
+
+        var textBox = new TextBox();
+        TextBoxCommitBehavior.SetEnterCommand(textBox, command);
+        TextBoxCommitBehavior.SetEnterCommandParameter(textBox, "dim_1");
+
+        // Enter executes command and marks event handled
+        var enterArgs = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = KeyModifiers.None };
+        textBox.RaiseEvent(enterArgs);
+        callCount.ShouldBe(1);
+        receivedParam.ShouldBe("dim_1");
+        enterArgs.Handled.ShouldBeTrue();
+
+        // Return also executes command
+        var returnArgs = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Return, KeyModifiers = KeyModifiers.None };
+        textBox.RaiseEvent(returnArgs);
+        callCount.ShouldBe(2);
+        returnArgs.Handled.ShouldBeTrue();
+
+        // Shift+Enter does not trigger
+        var shiftEnterArgs = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = KeyModifiers.Shift };
+        textBox.RaiseEvent(shiftEnterArgs);
+        callCount.ShouldBe(2);
+
+        // Non-Enter key does not trigger
+        var tabArgs = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Tab, KeyModifiers = KeyModifiers.None };
+        textBox.RaiseEvent(tabArgs);
+        callCount.ShouldBe(2);
+
+        // ReadOnly guard
+        textBox.IsReadOnly = true;
+        textBox.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = KeyModifiers.None });
+        callCount.ShouldBe(2);
+        textBox.IsReadOnly = false;
+
+        // AcceptsReturn guard
+        textBox.AcceptsReturn = true;
+        textBox.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = KeyModifiers.None });
+        callCount.ShouldBe(2);
+    }
+
+    [Fact]
+    public void ToolHudViewModel_CommitToolOption_SyncsOptionsAndFocusesViewport()
+    {
+        var vm = new MainWindowViewModel();
+        var viewport = new StubViewportController();
+        vm.AttachServices(NullFileDialogService.Instance, viewport);
+
+        vm.ToolHud.FilletRadiusExpr = "12 mm";
+        vm.ToolHud.PolygonSides = 8;
+        vm.ToolHud.CommitToolOptionCommand.Execute(null);
+
+        vm.ActiveTab.ToolContext.Options.FilletRadiusExpr.ShouldBe("12 mm");
+        vm.ActiveTab.ToolContext.Options.PolygonSides.ShouldBe(8);
+        viewport.InvalidateCount.ShouldBe(1);
+        viewport.FocusCount.ShouldBe(1);
     }
 }

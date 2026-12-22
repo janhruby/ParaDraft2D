@@ -102,8 +102,21 @@ public sealed partial class ToolHudViewModel : ObservableObject
         opts.AnnotationFontSizeMm = AnnotationFontSizeMm;
         opts.AnnotationHasBorder = AnnotationHasBorder;
         opts.AnnotationUseDot = AnnotationUseDot;
-        opts.PolygonSides = Math.Clamp(PolygonSides, 3, 64);
+        int clampedSides = Math.Clamp(PolygonSides, 3, 64);
+        opts.PolygonSides = clampedSides;
+        if (_host.ActiveTab.Tools.Tools.TryGetValue("polygon", out ITool? tool) && tool is RegularPolygonTool poly)
+        {
+            poly.Sides = clampedSides;
+        }
         opts.CalibrateDistanceExpr = CalibrateDistanceExpr;
+    }
+
+    [RelayCommand]
+    private void CommitToolOption()
+    {
+        SyncToolOptionsToContext();
+        _host.InvalidateViewport();
+        _host.FocusViewport();
     }
 
     public void UpdateToolFlagsAndHints()

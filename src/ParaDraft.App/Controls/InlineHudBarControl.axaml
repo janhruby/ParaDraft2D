@@ -41,57 +41,72 @@
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsFilletToolActive}" HorizontalAlignment="Center">
         <TextBlock Text="Fillet Radius:" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="90" Text="{Binding FilletRadiusExpr}" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="90" Text="{Binding FilletRadiusExpr}" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsChamferToolActive}" HorizontalAlignment="Center">
         <TextBlock Text="Chamfer:" FontSize="11" VerticalAlignment="Center" />
         <ComboBox ItemsSource="{Binding AllChamferModes}" SelectedItem="{Binding ChamferMode}" FontSize="11" />
-        <TextBox Width="70" Text="{Binding ChamferDistance1Expr}" PlaceholderText="D1" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="70" Text="{Binding ChamferDistance2OrAngleExpr}" PlaceholderText="D2 / Ang" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="70" Text="{Binding ChamferDistance1Expr}" PlaceholderText="D1" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
+        <TextBox Width="70" Text="{Binding ChamferDistance2OrAngleExpr}" PlaceholderText="D2 / Ang" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsOffsetToolActive}" HorizontalAlignment="Center">
         <TextBlock Text="Offset Distance:" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="90" Text="{Binding OffsetDistanceExpr}" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="90" Text="{Binding OffsetDistanceExpr}" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsDimensionToolActive}" HorizontalAlignment="Center">
         <ComboBox ItemsSource="{Binding DimensionModeChoices}" SelectedItem="{Binding DimensionModeText}" FontSize="11" />
-        <TextBox Width="110" Text="{Binding DimensionExpression}" PlaceholderText="expr (optional)" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="110" Text="{Binding DimensionExpression}" PlaceholderText="expr (optional)" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
         <CheckBox IsChecked="{Binding DimensionIsDriving}" Content="Driving" FontSize="11" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsAnnotationToolActive}" HorizontalAlignment="Center">
-        <TextBox Width="150" Text="{Binding AnnotationText}" PlaceholderText="Annotation text" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="55" Text="{Binding AnnotationFontSizeMm}" PlaceholderText="mm" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="150" Text="{Binding AnnotationText}" PlaceholderText="Annotation text" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
+        <TextBox Width="55" Text="{Binding AnnotationFontSizeMm}" PlaceholderText="mm" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
         <CheckBox IsChecked="{Binding AnnotationHasBorder}" Content="Border" FontSize="11" />
         <CheckBox IsChecked="{Binding AnnotationUseDot}" Content="Dot" FontSize="11" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsPolygonToolActive}" HorizontalAlignment="Center">
         <TextBlock Text="Sides:" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="60" Text="{Binding PolygonSides}" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="60" Text="{Binding PolygonSides}" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCalibrateToolActive}" HorizontalAlignment="Center">
         <TextBlock Text="Known Distance:" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="90" Text="{Binding CalibrateDistanceExpr}" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="90" Text="{Binding CalibrateDistanceExpr}" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding CommitToolOptionCommand}" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsLinearPatternOpen}" HorizontalAlignment="Center">
         <TextBlock Text="Linear Pattern:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#38BDF8" />
-        <TextBox Width="48" Text="{Binding PatternDirX}" PlaceholderText="dx" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="48" Text="{Binding PatternDirY}" PlaceholderText="dy" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="45" Text="{Binding PatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="80" Text="{Binding PatternSpacingExpr}" PlaceholderText="spacing" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="48" Text="{Binding PatternDirX}" PlaceholderText="dx" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyLinearPatternCommand}" />
+        <TextBox Width="48" Text="{Binding PatternDirY}" PlaceholderText="dy" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyLinearPatternCommand}" />
+        <TextBox Width="45" Text="{Binding PatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyLinearPatternCommand}" />
+        <TextBox Width="80" Text="{Binding PatternSpacingExpr}" PlaceholderText="spacing" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyLinearPatternCommand}" />
         <Button Classes="primary" Content="Apply Pattern" Command="{Binding ApplyLinearPatternCommand}" Padding="10,4" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsCircularPatternOpen}" HorizontalAlignment="Center">
         <TextBlock Text="Circular Pattern:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#38BDF8" />
-        <TextBox Width="45" Text="{Binding CircularPatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center" />
-        <TextBox Width="80" Text="{Binding CircularPatternAngleExpr}" PlaceholderText="360 deg" FontSize="11" VerticalAlignment="Center" />
+        <TextBox Width="45" Text="{Binding CircularPatternCount}" PlaceholderText="N" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyCircularPatternCommand}" />
+        <TextBox Width="80" Text="{Binding CircularPatternAngleExpr}" PlaceholderText="360 deg" FontSize="11" VerticalAlignment="Center"
+                 ctrl:TextBoxCommitBehavior.EnterCommand="{Binding ApplyCircularPatternCommand}" />
         <CheckBox IsChecked="{Binding CircularPatternEqualSpacing}" Content="Equal" FontSize="11" />
         <Button Classes="primary" Content="Apply Pattern" Command="{Binding ApplyCircularPatternCommand}" Padding="10,4" FontSize="11" VerticalAlignment="Center" />
       </StackPanel>
